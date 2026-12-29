@@ -12,5 +12,15 @@
   "dependencies": [],
   "requiresRepositories": [],
   "reusable": false,
-  "defaultInstance": null
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Fixture Web",
+      "hostName": "fixture-web",
+      "protocol": "http",
+      "port": 18080,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
 }

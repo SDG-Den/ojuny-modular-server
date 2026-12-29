@@ -60,13 +60,28 @@ serverModules.repository.<name> = {
       requiresRepositories = [ ];
       reusable = false;
       defaultInstance = null;
+      services = [
+        {
+          name = "Nextcloud";
+          hostName = "cloud";
+          protocol = "http";
+          port = 8085;
+          expose = "proxy";
+          authentication = "separate";
+        }
+      ];
     };
   };
 };
 ```
 
-A meta entry uses `kind = "meta"` and `members` instead of `factory`, `page`,
-`reusable` and `defaultInstance`.
+A service or reusable module may declare an optional `services` list. Each
+entry carries a display `name`, a nullable `hostName` (`{instance}` is replaced
+for reusable modules), `protocol` (`http`, `https`, `tcp` or `udp`), `port`,
+`expose` (`proxy`, `direct`, `vpn-only` or `local`) and `authentication`
+(`separate`, `shared` or `none`). A meta entry uses `kind = "meta"` and
+`members` instead of `factory`, `page`, `reusable` and `defaultInstance`; it
+has no service entries.
 
 The engine checks `serverModules.repository` on every input. An input without
 that path is ignored.
@@ -92,6 +107,9 @@ lib.mkRepository = {
 - the API version is supported by the engine;
 - every module ID matches `[a-z][a-z0-9-]*`;
 - every service module has a factory, a page and a valid option path;
+- every `services` entry has a non-empty name, an optional string or null
+  host name (`{instance}` only for reusable modules), a valid protocol, port,
+  expose mode and authentication mode;
 - every meta-module has at least one member;
 - every dependency is a local ID or `<repo>:<id>`;
 - every required repository is a valid name;
@@ -209,6 +227,7 @@ time. The shape is:
   "apiVersion": 1,
   "baseContractVersion": 1,
   "duplicatePolicy": "priority",
+  "serverHost": "ojuny.lan",
   "repositories": [
     {
       "name": "ojuny-server-modules",
@@ -236,11 +255,27 @@ time. The shape is:
       "dependencies": ["databases"],
       "requiresRepositories": ["ojuny-server-modules"],
       "reusable": false,
-      "defaultInstance": null
+      "defaultInstance": null,
+      "services": [
+        {
+          "name": "Nextcloud",
+          "hostName": "cloud",
+          "protocol": "http",
+          "port": 8085,
+          "expose": "proxy",
+          "authentication": "separate"
+        }
+      ]
     }
   ]
 }
 ```
+
+`serverHost` is the configured server host name and top-level domain,
+`${networking.hostName}.${ojuny.domain}`. Each module record carries its
+`services` list from module metadata; a meta-module carries an empty list or
+omits it. A reusable module's service `hostName` may contain the `{instance}`
+placeholder, which the widget substitutes with the selected instance.
 
 The store paths are embedded with Nix path context so the inputs stay in the
 system closure. The manifest is the only catalogue input for the CLI and both
@@ -261,7 +296,8 @@ The resolution order is:
 2. Group modules by ID.
 3. Apply the duplicate policy to each group.
 4. Produce a resolved module with `repo`, `id`, `resolvedId`, `name`,
-   `optionPath`, `dependencies`, `requiresRepositories` and install state.
+   `optionPath`, `dependencies`, `requiresRepositories`, `services` and install
+   state.
 5. Resolve dependencies in order. A dependency that is not in the resolved
    catalogue is an error. Missing dependency pages are installed by the install
    operation.
@@ -289,7 +325,10 @@ members use `<repo>:<id>`.
 - A member page with a matching `backendVersion` is left untouched.
 - A meta-module never rewrites a user-edited page unless the user explicitly
   runs `reinstall` on that member page.
-- The preview shows Source, Generated and Rendered tabs per member page.
+- The preview is a dedicated meta-module view that lists the included member
+  modules with their name, ID, description, service access information and
+  installed state. It does not generate Source, Generated and Rendered tabs per
+  member page.
 
 ## Reusable modules
 
@@ -301,7 +340,9 @@ Each instance gets:
 - its own page under `modules/00-modules/<name>.nix`;
 - its own flake module `server-<name>`;
 - its own option namespace `ojuny.<optionPath>.<instance>`;
-- its own `ojuny.services.<name>` entry.
+- its own `ojuny.services.<name>` entry;
+- service access entries whose `hostName` `{instance}` placeholder resolves to
+  the selected instance.
 
 `name` defaults to `<id>_<instance>`. With duplicate prefixing it becomes
 `<repo>_<id>_<instance>`. `optionPath` remains the module's option path.

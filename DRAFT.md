@@ -253,13 +253,15 @@ disabled, missing, no longer the resolved provider, or behind on
 `serverModulesEngine` generates `/etc/ojuny/server-modules/inputs.json` at
 build time. The manifest contains:
 
-- `apiVersion` and `baseContractVersion`;
+- `apiVersion`, `baseContractVersion` and `serverHost`, where `serverHost` is
+  the configured `<hostname>.<domain>`;
 - every registered repository with its declared name, flake input name,
   declared URL, locked URL, locked revision, store path, enabled state and
   priority;
 - every module with its ID, name, description, version, `backendVersion`,
-  kind, page path, factory, dependencies, required repositories, reusable flag
-  and default instance.
+  kind, page path, factory, dependencies, required repositories, reusable flag,
+  default instance and `services` access metadata (empty or absent for a
+  meta-module).
 
 The store path is embedded with Nix path context so the input remains in the
 system closure. The locked URL is the canonical repository URL formatted from
@@ -294,9 +296,25 @@ Example service metadata:
   "dependencies": ["databases"],
   "requiresRepositories": ["ojuny-server-modules"],
   "reusable": false,
-  "defaultInstance": null
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Nextcloud",
+      "hostName": "cloud",
+      "protocol": "http",
+      "port": 8085,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
 }
 ```
+
+A service or reusable module may list `services` access entries. Each entry
+has a display `name`, nullable `hostName` (`{instance}` is replaced for
+reusable modules), `protocol` (`http`, `https`, `tcp` or `udp`), `port`,
+`expose` (`proxy`, `direct`, `vpn-only` or `local`) and `authentication`
+(`separate`, `shared` or `none`). Meta-modules have no service entries.
 
 Example meta-module metadata:
 
@@ -514,9 +532,11 @@ use `<repo>:<id>`.
 Installing a meta-module uses `ensure`: each member page is installed if
 missing, and matching pages are left untouched. `install` on a meta-module runs
 the ensure operation. The meta-module has no page, so `reinstall` and `remove`
-operate on member pages individually. The preview shows Source, Generated and
-Rendered tabs per member page. The meta-module's effective required
-repositories are the union of its own list and its members' lists.
+operate on member pages individually. The preview is a dedicated meta-module
+view listing the included member modules with their name, ID, description,
+service access information and installed state; it does not generate Source,
+Generated and Rendered tabs per member page. The meta-module's effective
+required repositories are the union of its own list and its members' lists.
 
 ## Reusable modules
 
@@ -549,8 +569,8 @@ Two instances in one flake are the acceptance case, for example `proxy1` and
 
 | Command | Purpose |
 | --- | --- |
-| `list [--repo <name>] [--json]` | List available modules and installed state. |
-| `show <repo>:<id> [--json]` | Show metadata, dependencies, requirements and backend version. |
+| `list [--repo <name>] [--json]` | List available modules, installed state, `serverHost` and `services`. |
+| `show <repo>:<id> [--json]` | Show metadata, dependencies, requirements, backend version, `serverHost` and `services`. |
 | `render <repo>:<id> [--instance <name>] [--json]` | Print the rendered page without writing it. |
 | `install <repo>:<id> [--instance <name>] [--reinstall] [--yes]` | Install a service page. |
 | `ensure <repo>:<id>` | Install a meta-module's missing member pages. |
@@ -576,9 +596,15 @@ The widget sections appear in this order:
   as `00-page.nix`, are ignored.
 - **Available modules**: modules grouped by repository, with the filter and
   list in the left column and the selected module metadata and preview
-  side-by-side to the right. The preview has Source, Generated and Rendered
-  tabs; Rendered shows the actual read-only controls from the render response.
-  Meta-modules show the same three tabs per member.
+  side-by-side to the right. The selected module information constructs
+  internal service URLs from `serverHost`, `hostName`, `protocol` and `port`
+  (substituting `{instance}` for a reusable module) and shows each service's
+  authentication mode and public-access or port-forward requirement. Service
+  and reusable previews have Source, Generated and Rendered tabs; Rendered
+  shows the actual read-only controls from the render response. Meta-modules
+  get a dedicated preview listing the included member modules with their name,
+  ID, description, service access information and installed state, without
+  per-member render tabs.
 - **Configuration**: the global enable switch, discovered repositories with
   enable and priority controls, the duplicate policy selector, and a warning
   banner when `server-modules` is not on `PATH`.
@@ -700,8 +726,10 @@ GUI repositories:
 - widget rendering and configuration save;
 - CLI JSON parsing;
 - missing-CLI warning;
+- service access URLs, authentication and public-access descriptions;
 - Source, Generated and Rendered tabs with read-only controls;
-- per-member tabs for meta-modules and ignored non-module files;
+- a dedicated meta-module member list preview without per-member tabs, and
+  ignored non-module files;
 - install, ensure, reinstall and remove flows;
 - minimal build and widget boundary checks;
 - browser smoke test for the web widget.
@@ -709,6 +737,8 @@ GUI repositories:
 Integration:
 
 - install Nextcloud and two nginx instances;
+- assert manifest `serverHost` and module `services` access metadata in the
+  manifest and CLI list output;
 - assert `ojuny.services`, dnsmasq records, Caddy virtual hosts and firewall
   ports;
 - assert Docker containers declared by modules;

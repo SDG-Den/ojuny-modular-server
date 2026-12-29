@@ -12,5 +12,15 @@
   "dependencies": [],
   "requiresRepositories": [],
   "reusable": true,
-  "defaultInstance": "default"
+  "defaultInstance": "default",
+  "services": [
+    {
+      "name": "Fixture Proxy",
+      "hostName": "fixture-proxy-{instance}",
+      "protocol": "http",
+      "port": 18090,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
 }

@@ -12,5 +12,15 @@
   "dependencies": [],
   "requiresRepositories": [],
   "reusable": false,
-  "defaultInstance": null
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Fixture API",
+      "hostName": "fixture-api",
+      "protocol": "http",
+      "port": 18081,
+      "expose": "direct",
+      "authentication": "separate"
+    }
+  ]
 }

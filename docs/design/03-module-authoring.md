@@ -96,6 +96,24 @@ to a path under the repository. It exposes the parsed result through
 | `reusable` | boolean | service, reusable | Whether multiple instances are allowed. |
 | `defaultInstance` | string or null | reusable | Suggested first instance. |
 | `members` | array of strings | meta | Local IDs or `<repo>:<id>`. |
+| `services` | array of service entries | no | Service access descriptors for a service or reusable module. Meta-modules have no entries. |
+
+Each `services` entry has these fields:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `name` | string | yes | Display name for the service endpoint. |
+| `hostName` | string or null | no | DNS label below `serverHost`. Null when no dedicated host name applies. Reusable modules may contain `{instance}`. |
+| `protocol` | string | yes | `http`, `https`, `tcp` or `udp`. |
+| `port` | integer | yes | TCP or UDP port. |
+| `expose` | string | yes | `proxy`, `direct`, `vpn-only` or `local`. |
+| `authentication` | string | yes | `separate`, `shared` or `none`. |
+
+The widget builds a service URL from the manifest `serverHost`, the entry
+`hostName` with `{instance}` substituted for a reusable module, the `protocol`
+and the `port`. `expose` controls the public access description: proxy
+services work through the reverse proxy, direct services name the port that
+must be forwarded, and VPN-only or local services state their reachability.
 
 `optionPath` must match `[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*`. It is the
 dotted path used under `ojuny`. It may differ from `id` when the module ID
@@ -123,7 +141,17 @@ Service IDs may contain hyphens. Option names may not.
   "dependencies": ["databases"],
   "requiresRepositories": ["ojuny-server-modules"],
   "reusable": false,
-  "defaultInstance": null
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Nextcloud",
+      "hostName": "cloud",
+      "protocol": "http",
+      "port": 8085,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
 }
 ```
 
@@ -144,7 +172,17 @@ Service IDs may contain hyphens. Option names may not.
   "dependencies": [],
   "requiresRepositories": ["ojuny-server-modules"],
   "reusable": true,
-  "defaultInstance": "proxy1"
+  "defaultInstance": "proxy1",
+  "services": [
+    {
+      "name": "Nginx",
+      "hostName": "{instance}",
+      "protocol": "http",
+      "port": 8080,
+      "expose": "proxy",
+      "authentication": "none"
+    }
+  ]
 }
 ```
 
@@ -174,9 +212,9 @@ Service IDs may contain hyphens. Option names may not.
 ```
 
 A meta-module has no `factory`, `optionPath`, `page`, `reusable` or
-`defaultInstance`. It also has no page to install, reinstall or remove.
-`install` and `ensure` install its members. `reinstall` and `remove` operate on
-the member pages individually.
+`defaultInstance` and no service entries. It also has no page to install,
+reinstall or remove. `install` and `ensure` install its members. `reinstall`
+and `remove` operate on the member pages individually.
 
 ## Page template
 
@@ -399,7 +437,7 @@ required repositories.
 The module repository must check:
 
 - repository output schema and `mkRepository` validation;
-- metadata schema and field types;
+- metadata schema and field types, including service access metadata;
 - catalogue freshness;
 - `@option` annotations outside list literals;
 - page token completeness;

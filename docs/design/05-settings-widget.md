@@ -65,16 +65,29 @@ Available modules, Configuration.
 #### Preview
 
 - Selected module metadata: description, version, backend version,
-  dependencies, required repositories, source repository, locked revision and
-  page path.
-- For a reusable module: an instance field.
-- A tabbed area with tabs named Source, Generated and Rendered.
-- For a service module: one Source, Generated and Rendered set of tabs.
-  Source shows the page template, Generated shows the raw rendered Nix text,
-  and Rendered shows the actual read-only controls from the
+  dependencies, required repositories, source repository, locked revision,
+  page path and service access information.
+- Service access information: for each `services` entry, construct internal
+  URLs from the manifest `serverHost`, `hostName`, `protocol` and `port`, and
+  show its display name, authentication mode (`separate`, `shared` or `none`)
+  and public access mode:
+  - `proxy`: state that the service works through the reverse proxy.
+  - `direct`: name the TCP or UDP port that needs forwarding.
+  - `vpn-only` and `local`: state their reachability, with no proxy route or
+    port forward.
+  An entry with a null `hostName` has no constructed URL and shows the service
+  name, protocol, port and access fields instead.
+- For a reusable module: an instance field. The service URL substitutes
+  `{instance}` in `hostName` with the current instance.
+- For a service module: a tabbed area with tabs named Source, Generated and
+  Rendered. Source shows the page template, Generated shows the raw rendered
+  Nix text, and Rendered shows the actual read-only controls from the
   `servermodules.render` response.
 - For a reusable module: the same tabs after the instance is provided.
-- For a meta-module: one Source, Generated and Rendered tab set per member.
+- For a meta-module: a dedicated preview that lists the included member modules
+  with their name, ID, description, service access information and installed
+  state. It does not generate Source, Generated or Rendered tabs per member.
+  Service and reusable preview tabs remain unchanged.
 - Rendered uses the same control renderer and descriptors as the settings
   pages, with read-only controls and their values. When controls are absent or
   empty, Rendered shows a fallback message.
@@ -194,7 +207,9 @@ The fields exist so tests can use a fixture manifest and a fixture command.
   - repository enable and priority;
   - duplicate policy;
   - available module list;
+  - service access URLs, authentication and public-access descriptions;
   - Source, Generated and Rendered preview tabs;
+  - meta-module member list preview without per-member tabs;
   - install with an instance;
   - remove refusal when enabled;
   - missing CLI warning;
@@ -254,8 +269,14 @@ Both GUI test suites must cover:
 - an installed page with a matching backend version;
 - an installed page with a stale backend version;
 - non-module files such as `00-page.nix` are not listed as installed modules;
-- a meta-module preview with Source, Generated and Rendered tabs per member;
-- a reusable module instance;
+- service access URLs built from `serverHost`, `hostName`, `protocol` and
+  `port`, with authentication and public-access descriptions for proxy, direct,
+  VPN-only and local services;
+- a reusable module instance whose service URL substitutes `{instance}`;
+- a meta-module preview listing included member modules with their name, ID,
+  description, service access information and installed state, and no
+  Source, Generated or Rendered tabs per member;
+- Source, Generated and Rendered tabs for service and reusable modules;
 - read-only rendered controls in the Rendered tab;
 - a missing CLI;
 - a CLI failure with a non-zero exit;
