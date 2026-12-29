@@ -91,7 +91,8 @@ to a path under the repository. It exposes the parsed result through
 | `factory` | string | service, reusable | Factory attribute under `lib`. |
 | `optionPath` | string | service, reusable | Dotted Nix option path. |
 | `page` | string | service, reusable | Relative page path. |
-| `dependencies` | array of strings | yes | Local IDs or `<repo>:<id>`. |
+| `dependencies` | array of references or `{ anyOf = [ ... ]; }` | yes | Hard dependencies or OR-dependency groups. |
+| `integration` | array of references or `{ anyOf = [ ... ]; }` | no | Optional integration providers; defaults to `[]`. |
 | `requiresRepositories` | array of strings | yes | Repository names that must be present and locked. |
 | `reusable` | boolean | service, reusable | Whether multiple instances are allowed. |
 | `defaultInstance` | string or null | reusable | Suggested first instance. |
@@ -144,6 +145,7 @@ Service IDs may contain hyphens. Option names may not.
   "optionPath": "nextcloud",
   "page": "modules/nextcloud/page.nix",
   "dependencies": ["databases"],
+  "integration": [],
   "requiresRepositories": ["ojuny-server-modules"],
   "reusable": false,
   "defaultInstance": null,
@@ -372,13 +374,22 @@ proxy, DNS, dashboard and health fields. It must not add a backup field.
 
 ## Dependencies
 
-`dependencies` is a list of service IDs. A local dependency is a bare ID. A
-cross-repository dependency is `<repo>:<id>`.
+`dependencies` is a list of hard dependency entries. A local dependency is a
+bare ID. A cross-repository dependency is `<repo>:<id>`. An OR group is an
+object `{ "anyOf": [ "<ref>", ... ] }`.
 
-- A dependency must exist in the resolved catalogue.
-- A dependency that is not in the resolved catalogue fails install.
+- A plain dependency must exist in the resolved catalogue.
+- An OR group must contain at least one provider in the resolved catalogue and
+  is satisfied by any one provider.
+- An OR group install prefers an already installed provider, otherwise the
+  first available provider in metadata order.
 - A missing dependency page is installed automatically.
-- A cycle fails install.
+- A cycle fails install; the resolver tries the next provider in an OR group
+  when a chosen provider would form a cycle.
+- `integration` uses the same entry shape for optional providers and defaults
+  to `[]`; it does not affect install or removal.
+- Build-time evaluation asserts that every installed page has an installed
+  provider for each hard dependency group.
 - A meta-module's `members` use the same reference syntax.
 - A dependency does not install a repository. `requiresRepositories` does that.
 
@@ -423,8 +434,9 @@ The generator fails when:
 - a module ID appears twice;
 - the generated catalogue differs from the committed file.
 
-The catalogue lists ID, name, kind, version, backend version, dependencies and
-required repositories.
+The catalogue lists ID, name, kind, version, backend version, dependencies,
+integration and required repositories. OR groups render as
+`any-of(provider-a, provider-b)`.
 
 ## Publishing flow
 
@@ -450,7 +462,8 @@ The module repository must check:
 - factory signature and option-path validity;
 - no `ojuny.backup` or backup path;
 - duplicate module IDs;
-- local dependency and member resolution;
+- local dependency, integration and member resolution, including valid
+  `anyOf` groups;
 - required repository name syntax;
 - no absolute or traversing page paths;
 - README presence;

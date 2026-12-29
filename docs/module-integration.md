@@ -42,9 +42,17 @@ the page exists, enable the service on its page and rebuild.
 
 ## Dependencies and meta-modules
 
-A dependency is a local module ID or `<repo>:<id>`. The install operation
-installs missing dependency pages in dependency order. A dependency that is not
-in the resolved catalogue is an error.
+A dependency is a local module ID or `<repo>:<id>`, or an OR group
+`{ "anyOf": [ "<ref>", ... ] }`. For an OR group, any one provider satisfies
+the dependency. The install operation installs missing dependency pages in
+dependency order; for an OR group it prefers an installed provider and
+otherwise installs the first available provider in metadata order. A dependency
+group with no provider in the resolved catalogue is an error. Build-time
+evaluation also asserts that every installed page has an installed provider for
+each dependency group.
+
+Optional integration providers use the same entry shape under `integration`.
+They do not affect install and do not block removal.
 
 A meta-module has no page. `ensure` installs every missing member page and its
 missing dependencies:
@@ -76,7 +84,8 @@ sudo nixos-rebuild switch --flake <path>#ojuny
 ```
 
 Removal is refused while the page enable assignment is true. It is refused while
-another installed page depends on the module. The CLI stages the removal with
+another installed page depends on the module and removing it would leave an OR
+dependency group with no installed provider. The CLI stages the removal with
 `git add -u`.
 
 ## Duplicate IDs

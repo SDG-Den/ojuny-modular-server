@@ -9,7 +9,12 @@
   "factory": "mkFixtureApi",
   "optionPath": "fixture.api",
   "page": "modules/fixture-api/page.nix",
-  "dependencies": [],
+  "dependencies": [
+    {
+      "anyOf": ["fixture-web", "fixture-proxy"]
+    }
+  ],
+  "integration": [],
   "requiresRepositories": [],
   "reusable": false,
   "defaultInstance": null,

@@ -81,7 +81,9 @@ is reported as an error.
 
 ## Installing a module
 
-1. Resolve the repository, module, dependencies and required repositories.
+1. Resolve the repository, module, dependency groups and required repositories.
+   An `anyOf` group prefers an installed provider, otherwise the first
+   available provider in metadata order.
 2. Validate that the input is present and locked.
 3. Confirm the source revision, backend version and files to be written.
 4. Render the page from the locked template.
@@ -89,6 +91,10 @@ is reported as an error.
 6. Stage with `git add`.
 7. Reload the settings session.
 8. Enable the service and rebuild.
+
+Build-time evaluation also asserts that every installed page has an installed
+provider for every hard dependency group. An `anyOf` group is satisfied by any
+one installed provider.
 
 Installing a page does not enable the service and does not rebuild the system.
 
@@ -120,7 +126,8 @@ rewritten automatically.
 4. Rebuild again.
 
 Removal is refused while the page enable assignment is true when the page has
-one. It is refused while another installed page depends on the module. The CLI
+one. It is refused while another installed page depends on the module and
+removing it would leave an `anyOf` group with no installed provider. The CLI
 stages the removal with `git add -u`.
 
 ## Removing a repository

@@ -10,6 +10,7 @@
   "optionPath": "fixture.web",
   "page": "modules/fixture-web/page.nix",
   "dependencies": [],
+  "integration": ["fixture-api"],
   "requiresRepositories": [],
   "reusable": false,
   "defaultInstance": null,
