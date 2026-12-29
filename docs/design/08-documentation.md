@@ -116,7 +116,8 @@ design set, the module contract and the user guides stay consistent.
 - the bound option path;
 - the `manifestPath` and `command` fields;
 - the configuration controls;
-- the preview tabs;
+- the Source, Generated and Rendered preview tabs;
+- the section order and side-by-side layout;
 - the install and remove flows;
 - the missing CLI state.
 

@@ -19,8 +19,8 @@
         # @option widget = "dropdown"; label = "Addressing"; group = "Addressing"; choices = [ "dhcp" "static" ]; description = "Use DHCP or a static IPv4 address.";
         ojuny.network.mode = "static";
 
-        # @option widget = "text"; label = "Interface"; group = "Addressing"; description = "Primary network interface used by the server.";
-        ojuny.network.interface = "eth0";
+        # @option widget = "text"; label = "Interface"; group = "Addressing"; description = "Primary network interface used by the server. Defaults to the primary interface in modules/facter.json, or eth0 when no report is available.";
+        ojuny.network.interface = config.ojuny.network.detectedInterface;
 
         # @option widget = "text"; label = "Top-level domain"; group = "Domain"; description = "Top-level local domain. Services are addressed as <subdomain>.<server-hostname>.<top-level-domain>.";
         ojuny.domain = "lan";

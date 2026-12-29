@@ -44,10 +44,20 @@ dump_config() {
   local host=$2
   local output=$3
   nix_cmd eval --json "${OVERRIDE[@]}" "$flake#nixosConfigurations.$host.config" --apply '
-    config: {
+    config: let
+      iface = config.ojuny.network.interface;
+      gateway = config.networking.defaultGateway;
+    in {
       services = config.ojuny.services;
       dns = config.services.dnsmasq.settings.address;
       networkAddress = config.ojuny.network.address;
+      networkInterface = iface;
+      networkMode = config.ojuny.network.mode;
+      useDHCP = config.networking.useDHCP;
+      staticAddresses = map (entry: { inherit (entry) address prefixLength; }) ((config.networking.interfaces.${iface} or {}).ipv4.addresses or []);
+      gateway = if gateway == null then null else gateway.address or gateway;
+      nameservers = config.networking.nameservers;
+      smartd = config.services.smartd.enable;
       caddy = builtins.attrNames config.services.caddy.virtualHosts;
       firewall = config.networking.firewall;
       glance = config.services.glance.settings;
@@ -94,6 +104,7 @@ trap cleanup EXIT
 step "prepare fixture workdir"
 mkdir -p "$WORK/base" "$WORK/modules/00-modules" "$WORK/fixture"
 cp -R "$ROOT/modules" "$WORK/base/modules"
+cp "$HERE/fixture-base/facter.json" "$WORK/base/modules/facter.json"
 cp -R "$HERE/fixture-base/fixture/." "$WORK/fixture/"
 cp -R "$HERE/fixture-module-repo" "$WORK/fixture-module-repo"
 cp "$HERE/fixture-base/flake.nix" "$WORK/flake.nix"
@@ -159,6 +170,11 @@ dump_config "$WORK" fixture-all "$WORK/config-all.json"
 python3 "$HERE/assert_integration.py" --config "$WORK/config-all.json" \
   --expect fixture-web fixture-api fixture-proxy_alpha fixture-proxy_beta \
   || fail "integrated configuration assertions failed"
+
+step "assert static networking and the derived facter interface"
+dump_config "$WORK" fixture-static "$WORK/config-static.json"
+python3 "$HERE/assert_integration.py" --static-config "$WORK/config-static.json" \
+  || fail "static networking assertions failed"
 
 step "assert the global switch suppresses the manifest while pages stay evaluable"
 GATE="$BASE/gate"

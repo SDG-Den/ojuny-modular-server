@@ -1,0 +1,16 @@
+{
+  "hardware": {
+    "network_controller": [
+      {
+        "unix_device_names": [
+          "lo"
+        ]
+      },
+      {
+        "unix_device_names": [
+          "ens18"
+        ]
+      }
+    ]
+  }
+}

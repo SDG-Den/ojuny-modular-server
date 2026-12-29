@@ -108,6 +108,7 @@ page. The backup modules and every `ojuny.backup` reference are excluded.
 | LDAP | Enabled on loopback |
 | Cache discovery | Present, disabled |
 | Mounts | Present, disabled |
+| SMART monitoring | Disabled by default; fail in VMs without monitorable disks |
 | Shares | Present, disabled |
 | Manual | Enabled |
 | Theme | Enabled |
@@ -181,9 +182,10 @@ and metadata. It returns the output shape above.
 Repository names are keyed by the declared name. A name must match
 `[a-z][a-z0-9_-]*` and must be unique across all inputs. The flake input name,
 the locked URL and the declared URL are displayed beside the repository name.
-The declared URL is metadata. The locked store path is the install source. A
-mismatch between the declared URL and `flake.lock` is a warning, not a build
-failure.
+The declared URL is metadata. The locked URL is formatted canonically from
+`flake.lock` (for example `github:ojuny-project/ojuny-server-modules` rather
+than a store path). The locked store path is the install source. A mismatch
+between the declared URL and `flake.lock` is a warning, not a build failure.
 
 ## Server-modules configuration
 
@@ -260,7 +262,8 @@ build time. The manifest contains:
   and default instance.
 
 The store path is embedded with Nix path context so the input remains in the
-system closure. The manifest is the only catalogue input for the CLI and both
+system closure. The locked URL is the canonical repository URL formatted from
+`flake.lock`. The manifest is the only catalogue input for the CLI and both
 GUIs. Browsing and installation read locked store paths and do not need
 network access.
 
@@ -409,6 +412,9 @@ The page header records provenance:
 ```
 
 The scanner ignores the unknown marker. `server-modules check` reads it.
+Non-module files in `modules/00-modules/` without the `@server-module` marker,
+such as `00-page.nix`, are ignored by the engine and CLI. A file with the marker
+and a malformed header is reported.
 
 The installed file name is `modules/00-modules/<name>.nix`. The Nix module name is
 `server-<name>`. A reusable instance encodes the instance in `name`, so the
@@ -508,8 +514,8 @@ use `<repo>:<id>`.
 Installing a meta-module uses `ensure`: each member page is installed if
 missing, and matching pages are left untouched. `install` on a meta-module runs
 the ensure operation. The meta-module has no page, so `reinstall` and `remove`
-operate on member pages individually. The preview shows one tab per member page
-and one tab for each rendered page. The meta-module's effective required
+operate on member pages individually. The preview shows Source, Generated and
+Rendered tabs per member page. The meta-module's effective required
 repositories are the union of its own list and its members' lists.
 
 ## Reusable modules
@@ -563,16 +569,19 @@ The widget is named `server-modules` and is implemented in both
 `ojuny.servermodules = { };` and owns repository configuration, priorities,
 duplicate policy and installation.
 
-The widget shows:
+The widget sections appear in this order:
 
-- the global enable switch;
-- discovered repositories with enable and priority controls;
-- the duplicate policy selector;
-- available modules grouped by repository;
-- metadata, dependencies, required repositories and backend version;
-- a large preview area with tabs for each page source and each rendered page;
-- installed pages with version state and remove or reinstall actions;
-- a warning banner when `server-modules` is not on `PATH`.
+- **Installed modules**: installed pages with version state and remove or
+  reinstall actions. Non-module files without the `@server-module` marker, such
+  as `00-page.nix`, are ignored.
+- **Available modules**: modules grouped by repository, with the filter and
+  list in the left column and the selected module metadata and preview
+  side-by-side to the right. The preview has Source, Generated and Rendered
+  tabs; Rendered shows the actual read-only controls from the render response.
+  Meta-modules show the same three tabs per member.
+- **Configuration**: the global enable switch, discovered repositories with
+  enable and priority controls, the duplicate policy selector, and a warning
+  banner when `server-modules` is not on `PATH`.
 
 Configuration changes use the normal staged save. Install, ensure, reinstall
 and remove call the CLI and reload the settings session after the CLI stages
@@ -637,8 +646,8 @@ Every module is disabled by default. Every module registers
 
 The flake input is the trust boundary. A module repository cannot be added
 through an arbitrary URL field in the widget. The user adds an input, locks the
-flake and rebuilds. The widget lists the declared URL, the locked URL and the
-locked revision.
+flake and rebuilds. The widget lists the declared URL, the locked URL formatted
+canonically from `flake.lock` and the locked revision.
 
 Installing a module writes a page file and stages it with `git add`. The page
 and backend evaluate with full configuration privileges. The preview never
@@ -687,10 +696,12 @@ Module repository:
 
 GUI repositories:
 
+- widget section order and side-by-side list/preview layout;
 - widget rendering and configuration save;
 - CLI JSON parsing;
 - missing-CLI warning;
-- preview source and rendered-page tabs;
+- Source, Generated and Rendered tabs with read-only controls;
+- per-member tabs for meta-modules and ignored non-module files;
 - install, ensure, reinstall and remove flows;
 - minimal build and widget boundary checks;
 - browser smoke test for the web widget.
@@ -709,7 +720,7 @@ Integration:
 - No backup modules and no `ojuny.backup` option.
 - No Docker settings page and no Docker container editor in the base.
 - No arbitrary module URL entry. The flake input is the registration.
-- No repository clone cache. The catalogue reads locked store paths.
+- No repository clone cache. The catalogue reads the locked manifest and store paths.
 - No signature verification.
 - No automatic port forwarding for the VPN.
 - No silent page rewrites after a priority or policy change.

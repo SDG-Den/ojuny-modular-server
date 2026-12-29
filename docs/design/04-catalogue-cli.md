@@ -67,7 +67,12 @@ generated at build time and is readable offline.
 ```
 
 The store paths are embedded with Nix path context. They are the only source
-for page templates. The CLI never writes to a store path.
+for page templates. The CLI never writes to a store path. `lockedUrl` is the
+canonical URL formatted from the locked `flake.lock` node, not the store path.
+
+The installed page scan reads `modules/00-modules/*.nix` and skips files without
+the `@server-module` provenance marker, such as `00-page.nix`. Files that
+contain the marker with a malformed header are reported by `check`.
 
 ## Global options
 
@@ -138,7 +143,8 @@ prints one object per member page:
 For a reusable module, the CLI passes the root option path to the factory as
 `@optionRoot@` and renders `@optionPath@` as `<root>.<instance>`.
 `@instanceName@` renders the bare instance name for quoted strings. The GUI
-uses the rendered content for the preview tabs.
+shows the rendered content in the Generated tab and the returned read-only
+preview controls in the Rendered tab.
 
 ### `install`
 
@@ -209,6 +215,7 @@ server-modules check [--json]
 Reports:
 
 - installed pages with a missing input;
+- non-module files without the `@server-module` marker are ignored;
 - installed pages with a missing source repository;
 - installed pages from a disabled repository;
 - installed pages whose source is no longer the resolved provider;

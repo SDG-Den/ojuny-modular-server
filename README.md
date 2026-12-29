@@ -35,9 +35,11 @@ OJUNY_BRANCH=my-branch nix run .#setup
 ```
 
 The preparation apps write the user, host, hardware, bootloader and import
-modules. The running system projects the flake path to
-`/etc/ojuny/flake-path`, sets `OJUNY_REPO_PATH` and `OJUNY_FLAKE`, and installs
-the `server-modules` CLI.
+modules. The template `seed-home` app writes the server
+`~/.config/nix-settings-gui/config.json` with the flake path and rebuild
+command; `setup` runs it automatically. The running system projects the flake
+path to `/etc/ojuny/flake-path`, sets `OJUNY_REPO_PATH` and `OJUNY_FLAKE`, and
+installs the `server-modules` CLI.
 
 Provisioning a blank machine is handled by the Ojuny ISO or `nix-connect`.
 This repository provides the flake and the preparation apps those routes use.
@@ -68,8 +70,10 @@ service page. Installation writes only the thin page under
 `modules/00-modules/<name>.nix` and stages it with `git add`. The backend stays in
 the module repository and is imported from the locked input.
 
-The catalogue is generated from locked store paths, so browsing and install do
-not need network access. Add a repository by adding the input, running
+The catalogue is generated from the locked inputs, so browsing and install do
+not need network access. The manifest records the canonical locked URL (for
+example `github:ojuny-project/ojuny-server-modules`) and the locked store path
+used as the install source. Add a repository by adding the input, running
 `nix flake lock` and rebuilding. Update it with `nix flake update`.
 
 The module contract is documented in
@@ -84,7 +88,7 @@ implementation plan is in [`docs/plan/`](docs/plan/).
 - No Docker settings page or Docker container editor. A module owns its own
   container configuration.
 - No arbitrary module URL entry. The flake input is the registration.
-- No repository clone cache. The catalogue reads locked store paths.
+- No repository clone cache. The catalogue reads the locked manifest and store paths.
 - No signature verification.
 - No automatic port forwarding for the VPN.
 - No silent page rewrite after a priority or policy change.

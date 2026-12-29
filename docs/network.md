@@ -6,6 +6,20 @@ The Network page controls DHCP or a static IPv4 address, the primary interface,
 the top-level local domain, the gateway and the static resolvers. The default
 domain is `lan`.
 
+The primary interface defaults to the first non-loopback device name in
+`modules/facter.json` under `hardware.network_controller[].unix_device_names`
+(for example `ens18`). When the report is absent or unparseable, it falls back
+to `eth0`. `ojuny.network.interface` remains a normal option, so the page value
+can be edited to override the detected interface. Static addressing, the
+default gateway, static DNS and direct firewall ports use the selected
+interface.
+
+Static mode disables `networking.useDHCP` and configures the IPv4 address and
+prefix, default gateway and nameservers on the selected interface. SMART health
+monitoring on the Mounts page is disabled by default because `smartd` can fail
+in virtual machines without monitorable disks; enable it on hosts with
+monitorable disks.
+
 Services are addressed as:
 
 ```text

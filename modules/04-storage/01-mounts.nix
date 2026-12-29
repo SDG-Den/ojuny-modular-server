@@ -11,7 +11,12 @@
 
 {
   flake.modules.nixos.system-mounts =
-    { config, lib, pkgs, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     {
       imports = [ self.modules.nixos.system-mounts-backend ];
 
@@ -25,8 +30,8 @@
         # @option widget = "switch"; label = "btrfs scrub"; group = "Maintenance";
         ojuny.mounts.btrfsScrub = false;
 
-        # @option widget = "switch"; label = "SMART health monitoring"; group = "Health";
-        ojuny.mounts.smartd = true;
+        # @option widget = "switch"; label = "SMART health monitoring"; group = "Health"; description = "Run smartd for disk health reporting. Disabled by default because it can fail in virtual machines without monitorable disks.";
+        ojuny.mounts.smartd = false;
 
         services.fstrim.enable = config.ojuny.mounts.fstrim;
         services.btrfs.autoScrub.enable = config.ojuny.mounts.btrfsScrub;

@@ -19,8 +19,8 @@
 
         smartd = lib.mkOption {
           type = lib.types.bool;
-          default = true;
-          description = "Run smartd for disk health reporting.";
+          default = false;
+          description = "Run smartd for disk health reporting. Disabled by default because smartd can fail in virtual machines without monitorable disks.";
         };
       };
     };

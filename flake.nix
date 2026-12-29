@@ -85,6 +85,17 @@
             '';
           };
 
+          seedHome = pkgs.writeShellApplication {
+            name = "seed-home";
+            runtimeInputs = [
+              pkgs.python3
+              pkgs.coreutils
+            ];
+            text = ''
+              exec python3 ${./scripts/seed-home.py} "$@"
+            '';
+          };
+
           regenerateHardware = pkgs.writeShellApplication {
             name = "regenerate-hardware";
             runtimeInputs = [
@@ -150,6 +161,10 @@
               type = "app";
               program = "${prepareRepo}/bin/prepare-repo";
             };
+            seed-home = {
+              type = "app";
+              program = "${seedHome}/bin/seed-home";
+            };
             regenerate-hardware = {
               type = "app";
               program = "${regenerateHardware}/bin/regenerate-hardware";
@@ -184,6 +199,7 @@
                     generateHw
                     generate-user
                     create-new-system
+                    seedHome
                   ];
                   text = builtins.readFile ./scripts/setup.sh;
                 }

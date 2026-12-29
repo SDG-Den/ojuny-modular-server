@@ -154,7 +154,7 @@ Docker engine configuration.
 | `nix-connect` | Enabled |
 | LDAP | Enabled on loopback |
 | Cache discovery | Present, disabled |
-| Mounts | Present, disabled |
+| Mounts | Present, disabled; SMART monitoring disabled by default |
 | Shares | Present, disabled |
 | Manual | Enabled |
 | Theme | Enabled |
@@ -248,6 +248,17 @@ is root-equivalent and is a deliberate host choice.
 
 ## Network
 
+### Addressing
+
+- `ojuny.network.mode` is `dhcp` or `static`.
+- `ojuny.network.interface` defaults to the first non-loopback device in
+  `modules/facter.json` (`hardware.network_controller[].unix_device_names`),
+  falling back to `eth0` when the report is absent or unparseable. It remains
+  an editable option.
+- Static mode sets the interface IPv4 address and prefix, default gateway and
+  nameservers, and disables `networking.useDHCP`. The firewall and direct
+  service ports use the same selected interface.
+
 ### DNS
 
 - dnsmasq is always enabled and owns port 53.
@@ -287,7 +298,10 @@ is root-equivalent and is a deliberate host choice.
 
 ## Storage
 
-- The mounts page manages `fileSystems` and protected mount points.
+- The mounts page manages `fileSystems`, protected mount points and disk
+  maintenance. SMART health monitoring (`ojuny.mounts.smartd`) is disabled by
+  default because `smartd` can fail in VMs without monitorable disks; it stays
+  enableable.
 - The shares page manages NFS exports and SFTP access.
 - NFS and SFTP are disabled by default.
 - Share groups are created automatically.
@@ -309,13 +323,16 @@ The base exposes the regular Ojuny preparation apps:
 ```console
 nix run .#prepare-repo -- --root <path> ...
 nix run .#regenerate-hardware -- --root <path> ...
+nix run .#seed-home -- --home <home> --flake-path <path> --username <name> --hostname <name> --shell <shell>
 nix run .#setup
 nix run .#check
 ```
 
 `prepare-repo` writes the user, host name, state version, time zone, locale and
 keymap into the modules that declare them. `regenerate-hardware` writes the
-hardware and bootloader modules and the facter report. `setup` is the
+hardware and bootloader modules and the facter report. `seed-home` writes the
+server `~/.config/nix-settings-gui/config.json` cleanly with `flake_path` and
+`rebuild_command` only, and `setup` invokes it after generation. `setup` is the
 interactive fork path. `check` validates the required modules, the host, Nix
 evaluation and the absence of the temporary Ojuny SSH test key.
 
@@ -330,7 +347,8 @@ The engine provides the option, gate, manifest and CLI. The base provides:
 - the `ojuny-server-modules` flake input;
 - the engine import in the flake;
 - `self.nixosModules.server-modules-engine` in `host-imports`;
-- `modules/00-modules/00-page.nix`, the thin settings page;
+- `modules/00-modules/00-page.nix`, the thin settings page ignored by module
+  scanning because it has no `@server-module` marker;
 - `modules/00-modules/`, the install target;
 - the `server-modules` CLI in `environment.systemPackages`.
 
@@ -344,10 +362,12 @@ ojuny.servermodules = {
 };
 ```
 
-The engine imports every installed `server-*` page module. The global switch
-controls the manifest and the catalogue. Each page owns its own enable switch,
-which controls the service. The page itself is always present so the user can
-turn the switch on and off.
+The engine imports every installed `server-*` page module. Files in
+`modules/00-modules/` without the `@server-module` marker, such as `00-page.nix`,
+are ignored by the engine and CLI and are not listed or removed as modules. The
+global switch controls the manifest and the catalogue. Each page owns its own
+enable switch, which controls the service. The page itself is always present so
+the user can turn the switch on and off.
 
 ## Exclusions
 

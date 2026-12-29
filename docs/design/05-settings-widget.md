@@ -35,9 +35,53 @@ All other repository entries are created by the widget.
 
 ## Layout
 
-The panel has four regions.
+The panel has three top-level regions in this order: Installed modules,
+Available modules, Configuration.
 
-### 1. Configuration
+### 1. Installed modules
+
+- One row per installed page read from `modules/00-modules/`. Non-module files
+  without the `@server-module` provenance marker, such as `00-page.nix`, are
+  ignored.
+- Resolved ID, source repository, source revision, backend version and file
+  path.
+- State: current, stale, disabled source, orphaned, policy drift.
+- Actions: reinstall and remove.
+- Remove is disabled while the page enable assignment is true.
+
+### 2. Available modules
+
+- Grouped by repository and filtered by name, ID and kind.
+- The filter and module list sit in the left column. The selected module
+  information and preview pane sit side-by-side to their right. The two
+  columns stack on narrow widths.
+- Each row shows name, ID, version, backend version, kind, reusable flag and
+  installed state.
+- A module with a missing or disabled required repository is shown with the
+  reason and a disabled Install action.
+- A duplicate that lost under priority mode is not shown.
+- A duplicate renamed under prefix mode shows the resolved ID.
+
+#### Preview
+
+- Selected module metadata: description, version, backend version,
+  dependencies, required repositories, source repository, locked revision and
+  page path.
+- For a reusable module: an instance field.
+- A tabbed area with tabs named Source, Generated and Rendered.
+- For a service module: one Source, Generated and Rendered set of tabs.
+  Source shows the page template, Generated shows the raw rendered Nix text,
+  and Rendered shows the actual read-only controls from the
+  `servermodules.render` response.
+- For a reusable module: the same tabs after the instance is provided.
+- For a meta-module: one Source, Generated and Rendered tab set per member.
+- Rendered uses the same control renderer and descriptors as the settings
+  pages, with read-only controls and their values. When controls are absent or
+  empty, Rendered shows a fallback message.
+- Read-only source view with line wrapping and syntax highlighting where the
+  frontend supports it.
+
+### 3. Configuration
 
 - Global enable switch.
 - Duplicate policy selector: `priority` or `prefix`.
@@ -46,49 +90,15 @@ The panel has four regions.
 - A disabled state for repositories that are present but not enabled.
 - A warning when the declared URL differs from the locked URL.
 
-### 2. Available modules
-
-- Grouped by repository.
-- Filter by name, ID and kind.
-- Each row shows name, ID, version, backend version, kind, reusable flag and
-  installed state.
-- A module with a missing or disabled required repository is shown with the
-  reason and a disabled Install action.
-- A duplicate that lost under priority mode is not shown.
-- A duplicate renamed under prefix mode shows the resolved ID.
-
-### 3. Preview
-
-- Selected module metadata.
-- Description, version, backend version, dependencies and required
-  repositories.
-- Source repository, locked revision and page path.
-- A large tabbed area below the metadata.
-- For a service module: one tab for the page source and one tab for the
-  rendered page.
-- For a reusable module: an instance field and the same two tabs.
-- For a meta-module: one tab per member page source and one tab per rendered
-  member page.
-- Read-only source view with line wrapping and syntax highlighting where the
-  frontend supports it.
-
-### 4. Installed pages
-
-- One row per installed page.
-- Resolved ID, source repository, source revision, backend version and file
-  path.
-- State: current, stale, disabled source, orphaned, policy drift.
-- Actions: reinstall and remove.
-- Remove is disabled while the page enable assignment is true.
-
 ## Data sources
 
 The widget reads:
 
 1. the manifest at `/etc/ojuny/server-modules/inputs.json`;
 2. the current `ojuny.servermodules` value from the settings session;
-3. installed pages under `modules/00-modules/`;
-4. CLI JSON output for resolution, preview, install and check.
+3. installed module pages under `modules/00-modules/`;
+4. CLI JSON output for resolution, preview, install and check;
+5. read-only preview descriptors and values returned by `servermodules.render`.
 
 The manifest carries the built repository state. The widget overlays the
 current `ojuny.servermodules` values when it lists repositories and resolves a
@@ -149,7 +159,8 @@ overwrites.
 
 When `server-modules` is not on `PATH`:
 
-- the widget still renders the configuration and the installed pages;
+- the widget still renders the installed modules, available-module list and
+  configuration;
 - the catalogue area shows a warning banner;
 - all install, ensure, reinstall and remove actions are disabled;
 - the banner names the expected command and the base package that provides it;
@@ -177,11 +188,13 @@ The fields exist so tests can use a fixture manifest and a fixture command.
 - Add the option metadata to the scanner and descriptor handling.
 - Add `OPTIONS.md` documentation.
 - Add tests for:
+  - section order: Installed modules, Available modules, Configuration;
+  - side-by-side list and preview layout;
   - configuration rendering and save;
   - repository enable and priority;
   - duplicate policy;
   - available module list;
-  - preview tabs;
+  - Source, Generated and Rendered preview tabs;
   - install with an instance;
   - remove refusal when enabled;
   - missing CLI warning;
@@ -240,8 +253,10 @@ Both GUI test suites must cover:
 - a missing required repository;
 - an installed page with a matching backend version;
 - an installed page with a stale backend version;
-- a meta-module preview with multiple tabs;
+- non-module files such as `00-page.nix` are not listed as installed modules;
+- a meta-module preview with Source, Generated and Rendered tabs per member;
 - a reusable module instance;
+- read-only rendered controls in the Rendered tab;
 - a missing CLI;
 - a CLI failure with a non-zero exit;
 - a page removal refusal while enabled.
