@@ -214,14 +214,14 @@
                 touch $out
               '';
 
-          checks.page-inventory =
-            pkgs.runCommand "check-page-inventory" { } ''
-              test ! -e "${./.}/modules/03-services"
-              test ! -e "${./.}/modules/04-storage/03-databases.nix"
-              test ! -e "${./.}/modules/09-server/01-extra-daemons.nix"
-              test ! -e "${./.}/modules/02-core/04-docker.nix"
-              touch $out
-            '';
+          checks.page-inventory = pkgs.runCommand "check-page-inventory" { } ''
+            test ! -e "${./.}/modules/03-services"
+            test ! -e "${./.}/modules/04-storage/03-databases.nix"
+            test ! -e "${./.}/modules/09-server/01-extra-daemons.nix"
+            test ! -e "${./.}/modules/02-core/04-docker.nix"
+            test ! -e "${./.}/modules/server"
+            touch $out
+          '';
 
           checks.engine-wiring =
             pkgs.runCommand "check-engine-wiring"
@@ -231,15 +231,18 @@
               ''
                 grep -q "server-modules-engine" ${./modules/09-server/00-imports.nix}
                 grep -q "servermodules-page" ${./modules/09-server/00-imports.nix}
-                grep -q "ojuny.servermodules" ${./modules/server/00-page.nix}
+                grep -q "ojuny.servermodules" ${./modules/00-modules/00-page.nix}
+                grep -q "systemd.services.nix-web-gui.path" ${./modules/backend/02-core/02-webui-backend.nix}
+                grep -q "server-modules" ${./modules/backend/02-core/02-webui-backend.nix}
                 touch $out
               '';
 
-          checks.server-modules-cli =
-            pkgs.runCommand "check-server-modules-cli" { } ''
-              test -x ${inputs.ojuny-server-modules.packages.${pkgs.stdenv.hostPlatform.system}.server-modules}/bin/server-modules
-              touch $out
-            '';
+          checks.server-modules-cli = pkgs.runCommand "check-server-modules-cli" { } ''
+            test -x ${
+              inputs.ojuny-server-modules.packages.${pkgs.stdenv.hostPlatform.system}.server-modules
+            }/bin/server-modules
+            touch $out
+          '';
         };
     };
 }

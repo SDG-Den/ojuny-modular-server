@@ -1,8 +1,13 @@
-{ ... }:
+{ inputs, ... }:
 
 {
   flake.modules.nixos.system-webui-backend =
-    { config, lib, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     {
       options.ojuny.webui = {
         enable = lib.mkOption {
@@ -61,6 +66,10 @@
       };
 
       config = lib.mkIf config.ojuny.webui.enable {
+        systemd.services.nix-web-gui.path = [
+          inputs.ojuny-server-modules.packages.${pkgs.stdenv.hostPlatform.system}.server-modules
+        ];
+
         ojuny.services.webui = {
           enable = true;
           displayName = "Web panel";

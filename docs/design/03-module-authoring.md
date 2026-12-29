@@ -181,7 +181,7 @@ the member pages individually.
 ## Page template
 
 A page template is a text file with substitution tokens. The CLI renders it
-into `modules/server/<name>.nix`. The rendered file must be valid Nix.
+into `modules/00-modules/<name>.nix`. The rendered file must be valid Nix.
 
 Required tokens:
 

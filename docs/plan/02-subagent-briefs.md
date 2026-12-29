@@ -134,7 +134,7 @@ Docker engine, storage, cache, service registry and engine integration.
 - `modules/05-network/`
 - `modules/07-build/`
 - `modules/09-server/`
-- `modules/server/00-page.nix`
+- `modules/00-modules/00-page.nix`
 - `modules/backend/`
 - `scripts/`
 - `docs/install.md`
@@ -272,7 +272,7 @@ module factories, the base core or either GUI.
 - Stale page returns exit code 9.
 - Git failure returns exit code 7.
 - Root execution is refused.
-- The CLI writes only under `modules/server/`.
+- The CLI writes only under `modules/00-modules/`.
 - The CLI stages additions and removals.
 - The fixture install and ensure flows pass.
 

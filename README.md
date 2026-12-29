@@ -65,7 +65,7 @@ used.
 
 Enable a discovered repository on the **Server modules** page, then install a
 service page. Installation writes only the thin page under
-`modules/server/<name>.nix` and stages it with `git add`. The backend stays in
+`modules/00-modules/<name>.nix` and stages it with `git add`. The backend stays in
 the module repository and is imported from the locked input.
 
 The catalogue is generated from locked store paths, so browsing and install do

@@ -15,7 +15,7 @@ allowed group of the account and the flake path on the Web panel page.
 
 ## Failed module page
 
-A page installed under `modules/server/` can fail evaluation after a module
+A page installed under `modules/00-modules/` can fail evaluation after a module
 update or a local edit.
 
 1. Disable the service on its page and rebuild.

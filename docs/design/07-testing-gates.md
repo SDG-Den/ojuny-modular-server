@@ -29,7 +29,8 @@ required when it protects a shared contract or a user-visible lifecycle rule.
 - The flake evaluates with the canonical repository and one additional
   repository.
 - The `ojuny.servermodules` page exists and the engine option is assigned.
-- The `server-modules` CLI is installed and on `PATH`.
+- The `server-modules` CLI is installed on the system `PATH` and on the
+  `nix-web-gui` service `PATH`.
 - No `ojuny.backup` reference exists in the base.
 
 ### VM checks
@@ -43,7 +44,7 @@ required when it protects a shared contract or a user-visible lifecycle rule.
 - Docker starts with the system daemon and no containers.
 - The VPN can be enabled with a key file outside the flake.
 - The cache can be enabled without starting a second cache.
-- A module page installed under `modules/server/` appears after a session
+- A module page installed under `modules/00-modules/` appears after a session
   reload.
 - Removing a module page removes its DNS record and proxy route after a
   rebuild.
@@ -156,7 +157,7 @@ required when it protects a shared contract or a user-visible lifecycle rule.
   `--reinstall` is passed.
 - Git failure returns exit code 7.
 - Root execution is refused.
-- The CLI never writes outside `modules/server/`.
+- The CLI never writes outside `modules/00-modules/`.
 - The CLI never writes to a store path.
 - The CLI stages additions and removals with `git add`.
 
