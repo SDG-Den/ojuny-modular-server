@@ -19,10 +19,11 @@
 
       config = {
         # @option widget = "text"; label = "Hostname"; group = "Identity";
-        networking.hostName = "ojuny";
+
+        networking.hostName = "modular-marvin";
 
         # @option widget = "dropdown"; label = "Time zone"; group = "Time and locale"; choices = [ "UTC" "Europe/Amsterdam" "Europe/London" "Europe/Berlin" "America/New_York" "America/Los_Angeles" "Asia/Tokyo" "Australia/Sydney" ];
-        time.timeZone = "UTC";
+        time.timeZone = "Europe/Amsterdam";
 
         # @option widget = "text"; label = "Default locale"; group = "Time and locale";
         i18n.defaultLocale = "en_US.UTF-8";
@@ -33,7 +34,7 @@
         # @option widget = "text"; label = "Repository path"; group = "Paths"; advanced = true; description = "Absolute path, or a path relative to the primary user's home.";
         ojuny.repoPath = "repos/nix-flake";
 
-        system.stateVersion = "26.11";
+        system.stateVersion = "27.05";
         system.nixos.distroName = "Ojuny";
         system.nixos.distroId = "ojuny";
 
