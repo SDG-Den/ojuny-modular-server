@@ -105,9 +105,13 @@ An additional repository imports `ojuny-server-modules` and calls
 Repositories are keyed by the declared name, not the flake input name. The
 declared name is stable when the input alias changes. It must be unique across
 all inputs. The engine compares the declared URL with the locked URL from
-`flake.lock` and records both. A mismatch is a warning because aliases and
-mirrors are legitimate. The flake input name remains the identity used by the
-generated page import.
+`flake.lock` and records both. The locked URL is formatted canonically from the
+locked node rather than the store path: `github`, `gitlab` and `sourcehut` nodes
+render as `<type>:<owner>/<repo>` (with `?host=<host>` when present), a node
+with `url` uses that URL, and a path input uses its path. A mismatch is a
+warning because aliases and mirrors are legitimate. The locked store path
+remains the install source. The flake input name remains the identity used by
+the generated page import.
 
 ## Configuration
 
@@ -240,7 +244,9 @@ time. The shape is:
 
 The store paths are embedded with Nix path context so the inputs stay in the
 system closure. The manifest is the only catalogue input for the CLI and both
-GUIs. It is readable offline.
+GUIs. It is readable offline. `lockedUrl` is the canonical repository URL
+formatted from `flake.lock`; `path` is the locked store path used for page
+templates, not the locked URL.
 
 The manifest records the built configuration. The widget overlays the current
 `ojuny.servermodules` values when it lists repositories and resolves a module,
@@ -283,7 +289,7 @@ members use `<repo>:<id>`.
 - A member page with a matching `backendVersion` is left untouched.
 - A meta-module never rewrites a user-edited page unless the user explicitly
   runs `reinstall` on that member page.
-- The preview shows one tab per member page and one tab per rendered page.
+- The preview shows Source, Generated and Rendered tabs per member page.
 
 ## Reusable modules
 
@@ -370,6 +376,12 @@ Every installed page carries a provenance header:
 ```nix
 # @server-module repo=<repo> input=<input> id=<id> rev=<rev> backendVersion=<n>
 ```
+
+The installed page area `modules/00-modules/` may also contain non-module Nix
+files such as `00-page.nix`. The engine and CLI ignore files without the
+`@server-module` marker when collecting installed pages; they are never listed
+as installed modules or offered for removal. Files that contain the marker with
+a malformed header are reported.
 
 The engine compares installed page inputs with the registered inputs and
 installed page repositories with the registered repositories. A missing input

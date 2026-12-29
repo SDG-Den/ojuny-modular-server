@@ -59,9 +59,12 @@ another cache is already the primary substituter.
 
 ## Storage
 
-The Mounts page manages data filesystems and disk maintenance. The Shares page
-manages NFS exports and SFTP access. NFS and SFTP are disabled by default. Share
-groups are created automatically from the configured shares.
+The Mounts page manages data filesystems and disk maintenance. SMART health
+monitoring (`ojuny.mounts.smartd`) is disabled by default because `smartd` can
+fail in virtual machines without monitorable disks; enable it on the Mounts page
+when the host has monitorable disks. The Shares page manages NFS exports and
+SFTP access. NFS and SFTP are disabled by default. Share groups are created
+automatically from the configured shares.
 
 ## Initial module set
 

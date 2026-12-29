@@ -7,9 +7,10 @@ The flake input is the trust boundary. A module repository is added by editing
 rebuilding.
 
 The widget does not accept an arbitrary git URL. It displays the declared
-repository URL, the locked URL from `flake.lock`, the locked revision and the
-flake input name. A declared URL that differs from the locked URL produces a
-warning.
+repository URL, the locked URL from `flake.lock` (formatted canonically as a
+repository URL such as `github:ojuny-project/ojuny-server-modules`, not a store
+path), the locked revision and the flake input name. A declared URL that differs
+from the locked URL produces a warning.
 
 ## Module privileges
 

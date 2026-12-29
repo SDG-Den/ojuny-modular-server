@@ -18,20 +18,25 @@ nix run .#setup
 ```
 
 The setup wrapper clones the fork, generates the hardware and bootloader
-modules, writes the primary account and records the host name. The individual
-apps are available when a step must be repeated:
+modules, writes the primary account and records the host name, then runs the
+template `seed-home` app. `seed-home` writes
+`~/.config/nix-settings-gui/config.json` with `flake_path` and
+`rebuild_command = "sudo ojuny rebuild"` only (no desktop terminal or reload
+fields). The individual apps are available when a step must be repeated:
 
 ```console
 nix run .#prepare-repo -- --root <path> --username <name> --hostname <name>
 nix run .#regenerate-hardware -- --root <path>
 nix run .#generate-user -- --force
 nix run .#create-new-system -- --hostname=<name>
+nix run .#seed-home -- --home <home> --flake-path <path> --username <name> --hostname <name> --shell <shell>
 nix run .#check
 ```
 
 `prepare-repo` writes the user, host name, state version, time zone, locale and
 keymap into the modules that declare them. `regenerate-hardware` writes the
-hardware and bootloader modules and the facter report. `check` validates the
+hardware and bootloader modules and the facter report. `seed-home` writes the
+server GUI config cleanly and is optional for installers. `check` validates the
 required modules, the host, Nix evaluation and the absence of the temporary
 Ojuny SSH test key.
 

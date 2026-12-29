@@ -29,6 +29,16 @@ required when it protects a shared contract or a user-visible lifecycle rule.
 - The flake evaluates with the canonical repository and one additional
   repository.
 - The `ojuny.servermodules` page exists and the engine option is assigned.
+- The canonical locked URL is formatted from `flake.lock` (a `github:` URL for
+  a GitHub input, not a store path) and matches the declared URL.
+- Non-module files without the `@server-module` marker under
+  `modules/00-modules/`, such as `00-page.nix`, are ignored by the engine and
+  CLI.
+- The default `ojuny.network.interface` is derived from the fixture
+  `modules/facter.json` primary network controller (falling back to `eth0` when
+  absent), and static mode sets the address, prefix, gateway and DNS on that
+  interface with DHCP disabled.
+- `services.smartd.enable` is false by default and remains enableable.
 - The `server-modules` CLI is installed on the system `PATH` and on the
   `nix-web-gui` service `PATH`.
 - No `ojuny.backup` reference exists in the base.
@@ -159,6 +169,9 @@ required when it protects a shared contract or a user-visible lifecycle rule.
 - Root execution is refused.
 - The CLI never writes outside `modules/00-modules/`.
 - The CLI never writes to a store path.
+- The CLI ignores files without the `@server-module` marker in
+  `modules/00-modules/` (such as `00-page.nix`) and reports malformed headers
+  on files that carry the marker.
 - The CLI stages additions and removals with `git add`.
 
 ## GUI gates
@@ -166,11 +179,17 @@ required when it protects a shared contract or a user-visible lifecycle rule.
 ### nix-settings-gui
 
 - `WidgetKind::ServerModules` parses `server-modules`.
+- The widget renders sections in the order Installed modules, Available
+  modules, Configuration.
+- The available list and selected module preview are side-by-side and stack on
+  narrow widths.
 - The widget renders the configuration and writes the attrset.
 - Repository enable, priority and duplicate policy round-trip.
 - The available module list matches the fixture manifest.
-- The preview tabs show page source and rendered page.
-- A meta-module shows one tab per member.
+- The preview tabs are Source, Generated and Rendered; Rendered shows the
+  actual read-only controls from the render response.
+- A meta-module shows Source, Generated and Rendered tabs per member.
+- Installed modules exclude non-module files such as `00-page.nix`.
 - A reusable module requires an instance.
 - Install and remove dialogs show the confirmation data.
 - Remove is refused while the page is enabled.
@@ -182,7 +201,10 @@ required when it protects a shared contract or a user-visible lifecycle rule.
 
 - The frontend widget name appears in the type union and the control
   dispatcher.
-- The RPC methods return the CLI JSON.
+- The RPC methods return the CLI JSON, and `servermodules.render` includes
+  read-only preview controls for services, reusable instances and meta members.
+- The panel order, side-by-side layout and Source/Generated/Rendered tabs match
+  the widget contract.
 - The widget works in the minimal build.
 - The `engine` boundary check passes.
 - The UI boundary check passes.
@@ -214,6 +236,9 @@ Checks:
 - Assert firewall ports.
 - Assert Docker containers declared by modules.
 - Assert the dashboard lists the services.
+- Assert the fixture facter report selects `ens18`, static mode configures its
+  address, gateway and DNS with DHCP disabled, and firewall wiring uses that
+  interface.
 - Remove one module and confirm the route and DNS record disappear.
 - Change priority and confirm the catalogue resolves the new provider without
   rewriting installed pages.

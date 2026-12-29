@@ -15,7 +15,8 @@ the base `flake.nix` or by using the GUI Flake Inputs page, then running
 The widget does not accept an arbitrary git URL. It displays:
 
 - the declared repository URL;
-- the locked URL from `flake.lock`;
+- the locked URL formatted canonically from `flake.lock` (for example
+  `github:ojuny-project/ojuny-server-modules`, not a store path);
 - the locked revision;
 - the flake input name.
 
@@ -63,6 +64,12 @@ installed.
 A current page is never rewritten by `install` or `ensure`. A stale page is
 reported and requires `reinstall`. An orphaned page fails evaluation. Policy
 drift is a warning. A local edit is preserved until an explicit reinstall.
+
+Only pages with the `@server-module` provenance marker are installed pages.
+Non-module files in `modules/00-modules/`, such as `00-page.nix`, are ignored by
+the engine and CLI: they are not listed as installed, not checked for drift and
+not offered for removal. A file that carries the marker with a malformed header
+is reported as an error.
 
 ## Adding a repository
 
@@ -167,7 +174,9 @@ confirmation that lists the overwrite.
 
 ## Path safety
 
-The CLI accepts absolute page store paths from the locked manifest. It rejects:
+The CLI accepts absolute page store paths from the locked manifest and ignores
+non-module files in `modules/00-modules/` that lack the `@server-module` marker.
+It rejects:
 
 - page paths that are neither under the registered repository nor under
   `/nix/store`;

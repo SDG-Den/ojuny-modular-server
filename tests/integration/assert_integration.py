@@ -23,6 +23,11 @@ def check(condition, message):
 def config_checks(dump, expected, forbidden, forbidden_hosts, forbidden_ports):
     services = dump["services"]
     address = dump["networkAddress"]
+    interface = dump["networkInterface"]
+    check(interface == "ens18", f"network interface is {interface}, expected facter interface ens18")
+    check(dump["networkMode"] == "dhcp", f"fixture network mode is {dump['networkMode']}, expected dhcp")
+    check(dump["useDHCP"] is True, "networking.useDHCP is not enabled in dhcp mode")
+    check(dump["smartd"] is False, "smartd is enabled by default")
     for name in expected:
         check(name in services, f"service {name} is missing from ojuny.services")
         if name not in services:
@@ -35,8 +40,8 @@ def config_checks(dump, expected, forbidden, forbidden_hosts, forbidden_ports):
         if service["expose"] == "proxy":
             check(fqdn in dump["caddy"], f"caddy virtual host missing: {fqdn}")
         if service["expose"] == "direct" and service["port"] > 0:
-            ports = dump["firewall"]["interfaces"].get("eth0", {}).get("allowedTCPPorts", [])
-            check(service["port"] in ports, f"firewall interface eth0 does not open {service['port']} for {name}")
+            ports = dump["firewall"]["interfaces"].get(interface, {}).get("allowedTCPPorts", [])
+            check(service["port"] in ports, f"firewall interface {interface} does not open {service['port']} for {name}")
         if service["dashboard"]["enable"]:
             check(
                 service["displayName"] in json.dumps(dump["glance"]),
@@ -52,8 +57,8 @@ def config_checks(dump, expected, forbidden, forbidden_hosts, forbidden_ports):
             f"dnsmasq record remains: {fqdn}",
         )
     for port in forbidden_ports:
-        ports = dump["firewall"]["interfaces"].get("eth0", {}).get("allowedTCPPorts", [])
-        check(port not in ports, f"firewall interface eth0 still opens {port}")
+        ports = dump["firewall"]["interfaces"].get(interface, {}).get("allowedTCPPorts", [])
+        check(port not in ports, f"firewall interface {interface} still opens {port}")
     for port in (53, 80, 443):
         check(port in dump["firewall"]["allowedTCPPorts"], f"firewall does not open global port {port}")
     check(dump["panel"] is True, "services.nix-web-gui is not enabled")
@@ -66,6 +71,20 @@ def config_checks(dump, expected, forbidden, forbidden_hosts, forbidden_ports):
     check(dump["glanceEnabled"] is True, "services.glance is not enabled")
     check(dump["docker"] is True, "virtualisation.docker is not enabled")
     check(dump["containers"] == {}, f"modules declared Docker containers: {dump['containers']}")
+
+
+def static_checks(dump):
+    check(dump["networkInterface"] == "ens18", f"static network interface is {dump['networkInterface']}, expected ens18")
+    check(dump["networkMode"] == "static", f"static fixture mode is {dump['networkMode']}")
+    check(dump["useDHCP"] is False, "networking.useDHCP is not disabled in static mode")
+    check(
+        dump["staticAddresses"] == [{"address": "10.20.30.40", "prefixLength": 24}],
+        f"static address on {dump['networkInterface']} is {dump['staticAddresses']}",
+    )
+    check(dump["gateway"] == "10.20.30.1", f"static gateway is {dump['gateway']}")
+    for server in ("9.9.9.9", "1.1.1.1"):
+        check(server in dump["nameservers"], f"static nameserver missing: {server}")
+    check(dump["smartd"] is False, "smartd is enabled by default")
 
 
 def manifest_checks(manifest):
@@ -133,6 +152,7 @@ def orphan_checks(assertions):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", default=None)
+    parser.add_argument("--static-config", default=None)
     parser.add_argument("--expect", nargs="*", default=[])
     parser.add_argument("--forbid", nargs="*", default=[])
     parser.add_argument("--forbid-host", nargs="*", default=[])
@@ -151,6 +171,8 @@ def main():
             arguments.forbid_host,
             arguments.forbid_port,
         )
+    if arguments.static_config:
+        static_checks(load(arguments.static_config))
     if arguments.manifest:
         manifest_checks(load(arguments.manifest))
     if arguments.catalogue:
