@@ -204,6 +204,8 @@ def manifest_checks(manifest):
             continue
         module = modules[key]
         check(module["kind"] == kind, f"manifest module {key[1]} kind is {module['kind']}, expected {kind}")
+        check(isinstance(module.get("dependencies"), list), f"manifest module {key[1]} has no dependencies list")
+        check(isinstance(module.get("integration"), list), f"manifest module {key[1]} has no integration list")
         check_module_services(module, EXPECTED_SERVICES[key], f"manifest module {key[1]}")
         if kind == "meta":
             check(bool(module.get("members")), f"manifest meta-module has no members: {key[1]}")
@@ -213,6 +215,15 @@ def manifest_checks(manifest):
     proxy = modules.get(("fixture", "fixture-proxy"), {})
     check(proxy.get("reusable") is True, "fixture-proxy is not reusable in the manifest")
     check(proxy.get("defaultInstance") == "default", "fixture-proxy defaultInstance is not default")
+    check(
+        modules.get(("fixture", "fixture-api"), {}).get("dependencies")
+        == [{"anyOf": ["fixture-web", "fixture-proxy"]}],
+        "fixture-api anyOf dependency metadata was not preserved in the manifest",
+    )
+    check(
+        modules.get(("fixture", "fixture-web"), {}).get("integration") == ["fixture-api"],
+        "fixture-web integration metadata was not preserved in the manifest",
+    )
 
 
 def catalogue_checks(catalogue):
@@ -226,7 +237,14 @@ def catalogue_checks(catalogue):
         key = ("fixture", module_id)
         check(key in modules, f"catalogue module missing: fixture:{module_id}")
         if key in modules:
+            check(isinstance(modules[key].get("dependencies"), list), f"catalogue module {module_id} has no dependencies list")
+            check(isinstance(modules[key].get("integration"), list), f"catalogue module {module_id} has no integration list")
             check_module_services(modules[key], EXPECTED_SERVICES[key], f"catalogue module {module_id}")
+    check(
+        modules.get(("fixture", "fixture-api"), {}).get("dependencies")
+        == [{"anyOf": ["fixture-web", "fixture-proxy"]}],
+        "catalogue fixture-api anyOf dependency metadata is wrong",
+    )
     check(modules.get(("fixture", "fixture-web"), {}).get("installed") is True, "fixture-web is not installed")
     check(modules.get(("fixture", "fixture-api"), {}).get("installed") is True, "fixture-api is not installed")
     check(modules.get(("fixture", "fixture-suite"), {}).get("kind") == "meta", "fixture-suite is not a meta-module")

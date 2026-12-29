@@ -112,7 +112,7 @@ lib.mkRepository = {
   host name (`{instance}` only for reusable modules), a valid protocol, port,
   expose mode and authentication mode;
 - every meta-module has at least one member;
-- every dependency is a local ID or `<repo>:<id>`;
+- every dependency, integration and member is a local ID or `<repo>:<id>`, or a non-empty unique `{ anyOf = [ ... ]; }` group;
 - every required repository is a valid name;
 - no module ID appears twice in one repository.
 
@@ -254,6 +254,7 @@ time. The shape is:
       "optionPath": "nextcloud",
       "page": "/nix/store/<input>/modules/nextcloud/page.nix",
       "dependencies": ["databases"],
+      "integration": [],
       "requiresRepositories": ["ojuny-server-modules"],
       "reusable": false,
       "defaultInstance": null,
@@ -297,18 +298,24 @@ The resolution order is:
 2. Group modules by ID.
 3. Apply the duplicate policy to each group.
 4. Produce a resolved module with `repo`, `id`, `resolvedId`, `name`,
-   `optionPath`, `dependencies`, `requiresRepositories`, `services` and install
-   state.
-5. Resolve dependencies in order. A dependency that is not in the resolved
-   catalogue is an error. Missing dependency pages are installed by the install
-   operation.
+   `optionPath`, `dependencies`, `integration`, `requiresRepositories`,
+   `services` and install state.
+5. Resolve dependency groups in order. A plain reference is a one-provider
+   group; `{ anyOf = [ ... ]; }` is an OR group satisfied by any provider in
+   the group. A group with no available provider is an error. Missing
+   dependency pages are installed by the install operation. For an OR group,
+   install prefers an already installed provider and otherwise installs the
+   first available provider in metadata order; it tries the next provider if
+   the selected provider would form a cycle.
 6. Resolve required repositories. A missing or unlocked repository is an
    error. The widget also requires the repository to be enabled.
 7. Return the resolved catalogue to the CLI or GUI.
 
 Dependency references are local IDs or `<repo>:<id>`. A cross-repository
 dependency must name its repository. A dependency that is not in the
-catalogue never resolves by guessing.
+catalogue never resolves by guessing. `integration` uses the same entry shape
+for optional providers, defaults to `[]`, and does not affect install or
+removal.
 
 ## Meta-modules
 
@@ -380,7 +387,8 @@ makes evaluation fail.
 ### Install a module
 
 1. Select a module in the widget or run `server-modules install`.
-2. Resolve dependencies and requirements.
+2. Resolve dependency groups and requirements; for each OR group prefer an
+   installed provider or select the first available provider.
 3. Install missing dependency pages in dependency order.
 4. Render the page from the locked template.
 5. Write `modules/00-modules/<name>.nix`.
@@ -429,6 +437,11 @@ The engine compares installed page inputs with the registered inputs and
 installed page repositories with the registered repositories. A missing input
 or repository fails evaluation with an assertion listing each orphaned file
 and the command to remove it. Silent deletion is not allowed.
+
+At build time the engine also checks every installed page's hard dependency
+groups against installed pages. A plain dependency needs its page installed;
+an `anyOf` group needs at least one provider page installed. Missing
+dependency groups fail evaluation with an assertion.
 
 ## Trust and security
 

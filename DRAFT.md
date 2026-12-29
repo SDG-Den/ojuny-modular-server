@@ -259,9 +259,10 @@ build time. The manifest contains:
   declared URL, locked URL, locked revision, store path, enabled state and
   priority;
 - every module with its ID, name, description, version, `backendVersion`,
-  kind, page path, factory, dependencies, required repositories, reusable flag,
-  default instance and `services` access metadata (empty or absent for a
-  meta-module).
+  kind, page path, factory, dependencies, integration, required repositories,
+  reusable flag, default instance and `services` access metadata (empty or
+  absent for a meta-module). Dependencies and integration use reference
+  strings or `anyOf` groups.
 
 The store path is embedded with Nix path context so the input remains in the
 system closure. The locked URL is the canonical repository URL formatted from
@@ -294,6 +295,7 @@ Example service metadata:
   "optionPath": "nextcloud",
   "page": "modules/nextcloud/page.nix",
   "dependencies": ["databases"],
+  "integration": [],
   "requiresRepositories": ["ojuny-server-modules"],
   "reusable": false,
   "defaultInstance": null,
@@ -320,6 +322,15 @@ the service has its own login or auth flow; `shared` means it relies on another
 service's login or session; `none` means no authentication. Meta-modules have
 no service entries.
 
+`dependencies` entries are module reference strings or OR groups
+`{ "anyOf": ["provider-a", "provider-b"] }`. An OR group is satisfied by any
+one provider; install prefers an already installed provider and otherwise
+installs the first available provider in metadata order. `integration` uses the
+same entry shape for optional providers and defaults to `[]`. A plain
+reference is a one-provider group that is always required. Build-time
+evaluation asserts that every installed page has an installed provider for
+each dependency group.
+
 Example meta-module metadata:
 
 ```json
@@ -341,6 +352,7 @@ Example meta-module metadata:
     "media-rescan"
   ],
   "dependencies": [],
+  "integration": [],
   "requiresRepositories": ["ojuny-server-modules"]
 }
 ```
@@ -483,12 +495,14 @@ modules. This keeps duplicate prefixing and reusable instances compatible.
 
 1. Reads the manifest.
 2. Resolves the repository, module, requirements, duplicate policy and
-   dependency graph.
+   dependency groups. An `anyOf` group prefers an installed provider, otherwise
+   the first available provider in metadata order.
 3. Refuses if a required repository is missing or unlocked. The widget also
    refuses a disabled repository.
 4. Refuses if the page exists with a different `backendVersion` unless
    `--reinstall` is passed.
-5. Installs missing dependency pages in dependency order.
+5. Installs missing dependency pages in dependency order, trying the next
+   provider in an `anyOf` group if the selected provider would form a cycle.
 6. Renders the page and writes it under `modules/00-modules/`.
 7. Stages the new file with `git add`.
 8. Does not enable the service. A single-switch page is set to false. A page
@@ -503,9 +517,10 @@ unless the user asks for `reinstall`.
 overwrites local edits.
 
 `server-modules remove` deletes the page and stages the removal. It refuses
-when the page has an enable assignment set to `true`. The user disables the
-module and rebuilds first. A page without a single enable assignment requires
-`--force`.
+when the page has an enable assignment set to `true`, or when removing it
+would leave an installed `anyOf` dependency group with no provider. The user
+disables the module and rebuilds first. A page without a single enable
+assignment requires `--force`.
 
 No command runs as root. No command commits. No command installs a backend.
 
@@ -573,8 +588,8 @@ Two instances in one flake are the acceptance case, for example `proxy1` and
 
 | Command | Purpose |
 | --- | --- |
-| `list [--repo <name>] [--json]` | List available modules, installed state, `serverHost` and `services`. |
-| `show <repo>:<id> [--json]` | Show metadata, dependencies, requirements, backend version, `serverHost` and `services`. |
+| `list [--repo <name>] [--json]` | List available modules, installed state, `serverHost`, dependencies, integration and `services`. |
+| `show <repo>:<id> [--json]` | Show metadata, dependencies, integration, requirements, backend version, `serverHost` and `services`. |
 | `render <repo>:<id> [--instance <name>] [--json]` | Print the rendered page without writing it. |
 | `install <repo>:<id> [--instance <name>] [--reinstall] [--yes]` | Install a service page. |
 | `ensure <repo>:<id>` | Install a meta-module's missing member pages. |
@@ -685,7 +700,7 @@ executes module code. The install confirmation shows:
 
 - the source repository and locked revision;
 - the module ID and backend version;
-- the dependency and required-repository list;
+- the dependency, integration and required-repository list;
 - the exact files to be written;
 - whether an existing page will be overwritten.
 
@@ -710,7 +725,9 @@ Base repository:
 - panel authentication;
 - Docker engine, VPN, DNS and proxy VM checks;
 - install, ensure, reinstall and remove against a writable fixture flake;
-- assertion on orphaned pages.
+- assertion on orphaned pages;
+- assertion on missing dependency groups, including `anyOf` satisfaction by
+  any one installed provider.
 
 Module repository:
 
@@ -719,6 +736,7 @@ Module repository:
 - page token completeness;
 - factory signature and option-path validity;
 - duplicate policy and required-repository checks;
+- `anyOf` dependency and integration validation and resolver selection;
 - two nginx instances in one fixture;
 - install from two repositories;
 - version drift checks;

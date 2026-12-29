@@ -120,6 +120,8 @@ required when it protects a shared contract or a user-visible lifecycle rule.
 - It accepts a store page path and rejects a page path outside both the
   repository and `/nix/store`.
 - It rejects a cross-repository dependency with a missing repository.
+- It accepts `anyOf` dependency and integration groups and rejects empty,
+  duplicate, malformed or locally unresolved groups.
 - It accepts two repositories with distinct names.
 - It rejects two repositories with the same declared name.
 
@@ -147,6 +149,12 @@ required when it protects a shared contract or a user-visible lifecycle rule.
 - Install a missing dependency page automatically.
 - Reject a dependency that is not in the catalogue.
 - Reject a dependency cycle.
+- Install an `anyOf` dependency by selecting an already installed provider;
+  otherwise install the first available provider in metadata order.
+- Treat an `anyOf` group as satisfied when any one provider page is installed.
+- Allow removing one `anyOf` provider while another provider is installed;
+  refuse removal of the last installed provider.
+- Reject an `anyOf` group with no available provider.
 
 ### Version checks
 
@@ -154,6 +162,8 @@ required when it protects a shared contract or a user-visible lifecycle rule.
 - A repository with a higher `baseContractVersion` fails evaluation.
 - A page behind `backendVersion` produces a warning and a failing `check`.
 - An installed page with a missing dependency page fails `check`.
+- An installed page with an unsatisfied `anyOf` group fails build-time
+  evaluation and `check`; any installed provider satisfies the group.
 - A current page passes `check`.
 - A policy change produces a policy drift warning, not a rewrite.
 
@@ -162,8 +172,9 @@ required when it protects a shared contract or a user-visible lifecycle rule.
 - `list`, `show`, `render`, `install`, `ensure`, `reinstall`, `remove`,
   `check` and `new` have unit tests.
 - Every read command supports `--json` and the output matches the design
-  schema, including `serverHost` and module `services` in the manifest,
-  `list --json` and `show --json`.
+  schema, including `serverHost`, module `dependencies`, `integration` and
+  `services` in the manifest, `list --json` and `show --json`, including
+  structured `anyOf` entries.
 - Missing manifest returns exit code 10.
 - Missing dependency returns exit code 5.
 - Unsafe path returns exit code 6.

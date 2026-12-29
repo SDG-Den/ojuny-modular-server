@@ -59,6 +59,7 @@ generated at build time and is readable offline.
       "optionPath": "nextcloud",
       "page": "/nix/store/<input>/modules/nextcloud/page.nix",
       "dependencies": ["databases"],
+      "integration": [],
       "requiresRepositories": ["ojuny-server-modules"],
       "reusable": false,
       "defaultInstance": null,
@@ -77,10 +78,12 @@ generated at build time and is readable offline.
 }
 ```
 
-`serverHost` is the configured `<hostname>.<domain>`. A service `services`
-entry carries a display `name`, nullable `hostName` (`{instance}` is replaced
-for reusable modules), `protocol`, `port`, `expose` and `authentication`. A
-meta-module carries an empty `services` list or omits the field.
+`serverHost` is the configured `<hostname>.<domain>`. `dependencies` and
+`integration` entries are reference strings or `{ "anyOf": [ ... ] }` groups.
+A service `services` entry carries a display `name`, nullable `hostName`
+(`{instance}` is replaced for reusable modules), `protocol`, `port`, `expose`
+and `authentication`. A meta-module carries an empty `services` list or omits
+the field.
 
 The store paths are embedded with Nix path context. They are the only source
 for page templates. The CLI never writes to a store path. `lockedUrl` is the
@@ -119,7 +122,7 @@ Lists resolved modules with:
 - description and version;
 - `backendVersion`;
 - kind and reusable flag;
-- dependencies and required repositories;
+- dependencies, integration and required repositories;
 - installed state and installed backend version;
 - availability and a reason when unavailable;
 - resolved option path;
@@ -134,9 +137,9 @@ also lists repositories, the active duplicate policy and `serverHost`.
 server-modules show <repo>:<id> [--json]
 ```
 
-Shows metadata, dependencies, required repositories, backend version, resolved
-name, option path, `services` and `serverHost`. It does not print the page
-source. Use `render` for the page.
+Shows metadata, dependencies, integration, required repositories, backend
+version, resolved name, option path, `services` and `serverHost`. It does not
+print the page source. Use `render` for the page.
 
 ### `render`
 
@@ -177,11 +180,14 @@ Pipeline:
 2. Resolve the repository, module and duplicate policy.
 3. Resolve required repositories. Refuse a missing or unlocked repository. The
    widget also refuses a disabled repository.
-4. Resolve the dependency graph. A dependency that is not in the resolved
-   catalogue is an error.
+4. Resolve the dependency graph. A plain dependency that is not in the resolved
+   catalogue is an error. An `anyOf` group must have at least one provider and
+   is satisfied by any provider; install prefers an installed provider,
+   otherwise the first available provider in metadata order.
 5. Refuse an existing page with a different `backendVersion` unless
    `--reinstall` is passed.
-6. Install missing dependency pages in dependency order.
+6. Install missing dependency pages in dependency order, trying the next
+   provider in an `anyOf` group if the selected provider would form a cycle.
 7. Render the page.
 8. Write `modules/00-modules/<name>.nix`.
 9. Stage the file with `git add -- <relative path>`.
@@ -221,8 +227,9 @@ server-modules remove <repo>:<id> [--instance <name>] [--force]
 Removes the page and stages the removal with `git add -u -- <relative path>`.
 
 It refuses when the page has an enable assignment set to `true`. It refuses
-when another installed page depends on the module. It requires `--force` when
-the page has no enable assignment or the assignment cannot be read. It is
+when another installed page depends on the module and removing it would leave
+an `anyOf` dependency group with no installed provider. It requires `--force`
+when the page has no enable assignment or the assignment cannot be read. It is
 refused for a meta-module; remove the member pages individually.
 
 ### `check`
@@ -239,7 +246,8 @@ Reports:
 - installed pages from a disabled repository;
 - installed pages whose source is no longer the resolved provider;
 - installed pages behind on `backendVersion`;
-- installed pages with a missing dependency page;
+- installed pages with a missing dependency page or an unsatisfied `anyOf`
+  group;
 - pages with a malformed provenance header;
 - missing required repositories;
 - dependency cycles;
@@ -267,14 +275,18 @@ layout and that the ID does not already exist.
 1. Drop disabled repositories.
 2. Group modules by `id`.
 3. Apply `priority` or `prefix`.
-4. Resolve dependencies recursively.
+4. Resolve dependency groups recursively. An `anyOf` group is satisfied by any
+   provider; select an installed provider first, otherwise the first available
+   provider in metadata order.
 5. Resolve required repositories.
 6. Apply installed state from `modules/00-modules/`.
 7. Build the output record.
 
-A dependency cycle, a dependency that is not in the catalogue, a missing
-required repository or an equal-priority duplicate is an error. A missing
-dependency page is installed before the requested page.
+A dependency cycle, a dependency group with no provider in the catalogue, a
+missing required repository or an equal-priority duplicate is an error. A
+missing dependency page is installed before the requested page. `check`
+reports an `anyOf` group as missing only when none of its provider pages is
+installed.
 
 ## JSON output
 
