@@ -67,7 +67,7 @@ serverModules.repository.<name> = {
           protocol = "http";
           port = 8085;
           expose = "proxy";
-          authentication = "separate";
+          authentication = "integrated";
         }
       ];
     };
@@ -79,7 +79,8 @@ A service or reusable module may declare an optional `services` list. Each
 entry carries a display `name`, a nullable `hostName` (`{instance}` is replaced
 for reusable modules), `protocol` (`http`, `https`, `tcp` or `udp`), `port`,
 `expose` (`proxy`, `direct`, `vpn-only` or `local`) and `authentication`
-(`separate`, `shared` or `none`). A meta entry uses `kind = "meta"` and
+(`separate`, `integrated`, `shared` or `none`; `integrated` means system PAM
+or the integrated Nix-backed LDAP directory). A meta entry uses `kind = "meta"` and
 `members` instead of `factory`, `page`, `reusable` and `defaultInstance`; it
 has no service entries.
 
@@ -263,7 +264,7 @@ time. The shape is:
           "protocol": "http",
           "port": 8085,
           "expose": "proxy",
-          "authentication": "separate"
+          "authentication": "integrated"
         }
       ]
     }

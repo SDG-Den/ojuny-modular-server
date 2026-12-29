@@ -69,8 +69,9 @@ Available modules, Configuration.
   page path and service access information.
 - Service access information: for each `services` entry, construct internal
   URLs from the manifest `serverHost`, `hostName`, `protocol` and `port`, and
-  show its display name, authentication mode (`separate`, `shared` or `none`)
-  and public access mode:
+  show its display name, authentication mode (`separate`, `integrated`, `shared`
+  or `none`; `integrated` means system PAM or the integrated Nix-backed LDAP
+  directory) and public access mode:
   - `proxy`: state that the service works through the reverse proxy.
   - `direct`: name the TCP or UDP port that needs forwarding.
   - `vpn-only` and `local`: state their reachability, with no proxy route or

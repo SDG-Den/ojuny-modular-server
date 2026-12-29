@@ -80,7 +80,8 @@ required when it protects a shared contract or a user-visible lifecycle rule.
 - Every kind is `service`, `reusable` or `meta`.
 - Every service has a page, factory and option path.
 - Optional `services` access metadata has valid names, protocol, port, expose
-  and authentication values, with `{instance}` limited to reusable modules.
+  and authentication values, including `integrated` for PAM or integrated LDAP
+  services, with `{instance}` limited to reusable modules.
 - Every meta-module has at least one member and no service entries.
 - No duplicate ID exists in the repository.
 - `CATALOGUE.md` matches the generated output.

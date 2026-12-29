@@ -304,7 +304,7 @@ Example service metadata:
       "protocol": "http",
       "port": 8085,
       "expose": "proxy",
-      "authentication": "separate"
+      "authentication": "integrated"
     }
   ]
 }
@@ -314,7 +314,11 @@ A service or reusable module may list `services` access entries. Each entry
 has a display `name`, nullable `hostName` (`{instance}` is replaced for
 reusable modules), `protocol` (`http`, `https`, `tcp` or `udp`), `port`,
 `expose` (`proxy`, `direct`, `vpn-only` or `local`) and `authentication`
-(`separate`, `shared` or `none`). Meta-modules have no service entries.
+(`separate`, `integrated`, `shared` or `none`). `integrated` means system PAM
+authentication or the integrated Nix-backed LDAP directory; `separate` means
+the service has its own login or auth flow; `shared` means it relies on another
+service's login or session; `none` means no authentication. Meta-modules have
+no service entries.
 
 Example meta-module metadata:
 
