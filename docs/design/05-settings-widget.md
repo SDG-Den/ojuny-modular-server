@@ -52,9 +52,11 @@ Available modules, Configuration.
 ### 2. Available modules
 
 - Grouped by repository and filtered by name, ID and kind.
-- The filter and module list sit in the left column. The selected module
-  information and preview pane sit side-by-side to their right. The two
-  columns stack on narrow widths.
+- The filter and module list sit in the left column. The available module
+  list is its own bounded scrollbox with a viewport-clamped height and vertical
+  overflow, so selecting a module near the bottom keeps the preview pane
+  visible beside it. The selected module information and preview pane sit
+  side-by-side to their right. The two columns stack on narrow widths.
 - Each row shows name, ID, version, backend version, kind, reusable flag and
   installed state.
 - A module with a missing or disabled required repository is shown with the
@@ -204,6 +206,7 @@ The fields exist so tests can use a fixture manifest and a fixture command.
 - Add tests for:
   - section order: Installed modules, Available modules, Configuration;
   - side-by-side list and preview layout;
+  - available module list as a bounded independent scrollbox;
   - configuration rendering and save;
   - repository enable and priority;
   - duplicate policy;

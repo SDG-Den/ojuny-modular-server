@@ -615,7 +615,9 @@ The widget sections appear in this order:
   as `00-page.nix`, are ignored.
 - **Available modules**: modules grouped by repository, with the filter and
   list in the left column and the selected module metadata and preview
-  side-by-side to the right. The selected module information constructs
+  side-by-side to the right. The available module list is its own bounded
+  scrollbox with a viewport-clamped height so selecting near the bottom keeps
+  the preview visible. The selected module information constructs
   internal service URLs from `serverHost`, `hostName`, `protocol` and `port`
   (substituting `{instance}` for a reusable module) and shows each service's
   authentication mode and public-access or port-forward requirement. Service
