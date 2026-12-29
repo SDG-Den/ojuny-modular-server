@@ -26,7 +26,7 @@ Installed pages from a disabled repository continue to evaluate, and
 ## Install a module
 
 Installing a module writes only the thin page under
-`modules/server/<name>.nix` and stages it with `git add`. The backend stays in
+`modules/00-modules/<name>.nix` and stages it with `git add`. The backend stays in
 the module repository and is imported from the locked input.
 
 Install a page from the widget or the CLI:

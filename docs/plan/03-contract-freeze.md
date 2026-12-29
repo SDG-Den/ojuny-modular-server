@@ -27,7 +27,7 @@ change updates this file, the owning design document and the matching gate.
 - Default duplicate policy: `priority`.
 - Canonical repository name: `ojuny-server-modules`.
 - Manifest path: `/etc/ojuny/server-modules/inputs.json`.
-- Module page target: `modules/server/<name>.nix`.
+- Module page target: `modules/00-modules/<name>.nix`.
 - Installed module name: `server-<name>`.
 - Page token names: `@input@`, `@repo@`, `@id@`, `@rev@`,
   `@backendVersion@`, `@factory@`, `@moduleName@`, `@name@`,

@@ -43,7 +43,7 @@ implementation plan.
 - `ojuny.servermodules` is the Nix option path, exactly as written.
 - `serverModules` is the flake output path.
 - `serverModules.repository.<name>` is the repository registration output.
-- `modules/server/` holds installed frontend pages.
+- `modules/00-modules/` holds installed frontend pages.
 - `modules/backend/` holds core option declarations and derived wiring.
 - A service page is a thin frontend file. A backend factory lives in the module
   repository.

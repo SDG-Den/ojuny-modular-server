@@ -292,7 +292,7 @@ widget requires an instance name matching `[a-z][a-z0-9_]*`.
 
 Each instance gets:
 
-- its own page under `modules/server/<name>.nix`;
+- its own page under `modules/00-modules/<name>.nix`;
 - its own flake module `server-<name>`;
 - its own option namespace `ojuny.<optionPath>.<instance>`;
 - its own `ojuny.services.<name>` entry.
@@ -335,7 +335,7 @@ makes evaluation fail.
 2. Resolve dependencies and requirements.
 3. Install missing dependency pages in dependency order.
 4. Render the page from the locked template.
-5. Write `modules/server/<name>.nix`.
+5. Write `modules/00-modules/<name>.nix`.
 6. Stage the page with `git add`.
 7. Reload the settings session.
 8. Enable the service on its page and rebuild.
@@ -386,7 +386,7 @@ and the locked revision.
 The page and backend evaluate with full configuration privileges. The preview
 never executes module code. The CLI accepts absolute page store paths from the
 locked manifest and rejects path traversal, symlinks, non-`.nix` pages, invalid
-IDs and writes outside `modules/server/`. The CLI never writes a backend into
+IDs and writes outside `modules/00-modules/`. The CLI never writes a backend into
 the base.
 
 ## Limits

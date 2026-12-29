@@ -78,7 +78,7 @@ drift is a warning. A local edit is preserved until an explicit reinstall.
 2. Validate that the input is present and locked.
 3. Confirm the source revision, backend version and files to be written.
 4. Render the page from the locked template.
-5. Write the page under `modules/server/`.
+5. Write the page under `modules/00-modules/`.
 6. Stage with `git add`.
 7. Reload the settings session.
 8. Enable the service and rebuild.
@@ -174,7 +174,7 @@ The CLI accepts absolute page store paths from the locked manifest. It rejects:
 - `..` path segments;
 - symlinks in the source or target;
 - non-`.nix` page files;
-- writes outside `modules/server/`;
+- writes outside `modules/00-modules/`;
 - file names that do not match the resolved service ID;
 - page headers that name a different input or repository.
 

@@ -57,6 +57,10 @@ def config_checks(dump, expected, forbidden, forbidden_hosts, forbidden_ports):
     for port in (53, 80, 443):
         check(port in dump["firewall"]["allowedTCPPorts"], f"firewall does not open global port {port}")
     check(dump["panel"] is True, "services.nix-web-gui is not enabled")
+    check(
+        "server-modules" in dump["panelPath"],
+        "server-modules is not on the nix-web-gui service PATH",
+    )
     check(dump["caddyEnabled"] is True, "services.caddy is not enabled")
     check(dump["dnsEnabled"] is True, "services.dnsmasq is not enabled")
     check(dump["glanceEnabled"] is True, "services.glance is not enabled")

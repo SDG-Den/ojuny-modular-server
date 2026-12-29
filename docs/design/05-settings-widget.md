@@ -87,7 +87,7 @@ The widget reads:
 
 1. the manifest at `/etc/ojuny/server-modules/inputs.json`;
 2. the current `ojuny.servermodules` value from the settings session;
-3. installed pages under `modules/server/`;
+3. installed pages under `modules/00-modules/`;
 4. CLI JSON output for resolution, preview, install and check.
 
 The manifest carries the built repository state. The widget overlays the

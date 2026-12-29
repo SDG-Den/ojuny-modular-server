@@ -158,7 +158,7 @@ Pipeline:
    `--reinstall` is passed.
 6. Install missing dependency pages in dependency order.
 7. Render the page.
-8. Write `modules/server/<name>.nix`.
+8. Write `modules/00-modules/<name>.nix`.
 9. Stage the file with `git add -- <relative path>`.
 10. Report the written path and the next enable step.
 
@@ -243,7 +243,7 @@ layout and that the ID does not already exist.
 3. Apply `priority` or `prefix`.
 4. Resolve dependencies recursively.
 5. Resolve required repositories.
-6. Apply installed state from `modules/server/`.
+6. Apply installed state from `modules/00-modules/`.
 7. Build the output record.
 
 A dependency cycle, a dependency that is not in the catalogue, a missing
@@ -302,7 +302,7 @@ a fix is available.
 
 The CLI accepts a page template that is under its registered repository or under
 `/nix/store`. The manifest normally records an absolute store path. The CLI
-writes only under `modules/server/` in the target flake.
+writes only under `modules/00-modules/` in the target flake.
 
 It rejects:
 
@@ -311,7 +311,7 @@ It rejects:
 - paths containing `..`;
 - symlinks in the source or target path;
 - non-`.nix` page files;
-- a target outside `modules/server/`;
+- a target outside `modules/00-modules/`;
 - a file name that does not match the resolved service ID;
 - a page header that names a different repository or input.
 

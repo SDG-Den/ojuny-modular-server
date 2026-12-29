@@ -43,13 +43,13 @@ ojuny-modular-server/
   flake.nix
   flake.lock
   modules/
+    00-modules/
     01-users/
     02-core/
     04-storage/
     05-network/
     07-build/
     09-server/
-    server/
     backend/
   scripts/
   docs/
@@ -63,7 +63,7 @@ ojuny-modular-server/
     recovery.md
 ```
 
-`modules/server/` is the install target for module pages. `modules/backend/`
+`modules/00-modules/` is the install target for module pages. `modules/backend/`
 holds the core option declarations, the derived service registry wiring and the
 Docker engine configuration.
 
@@ -330,8 +330,8 @@ The engine provides the option, gate, manifest and CLI. The base provides:
 - the `ojuny-server-modules` flake input;
 - the engine import in the flake;
 - `self.nixosModules.server-modules-engine` in `host-imports`;
-- `modules/server/00-page.nix`, the thin settings page;
-- `modules/server/`, the install target;
+- `modules/00-modules/00-page.nix`, the thin settings page;
+- `modules/00-modules/`, the install target;
 - the `server-modules` CLI in `environment.systemPackages`.
 
 The page is:
@@ -375,5 +375,5 @@ The base does not contain:
 - Docker starts with the system daemon and no containers.
 - The VPN can be enabled with a key file outside the flake.
 - The cache can be enabled without starting a second cache.
-- A module page installed under `modules/server/` appears in the panel after a
+- A module page installed under `modules/00-modules/` appears in the panel after a
   session reload.

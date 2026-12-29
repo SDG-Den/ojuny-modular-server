@@ -35,7 +35,8 @@ Environment:
 The runner copies `modules/` from this repository into the workdir, copies the
 fixture module repository and the overlay, initialises git, locks the inputs,
 builds the local `server-modules` package, evaluates the manifest from
-`nixosConfigurations.fixture-manifest.config.environment.etc."ojuny/server-modules/inputs.json".source`
+`nixosConfigurations.fixture-manifest.config.environment.etc."ojuny/server-modules/inputs.json".source`,
+checks that the `server-modules` package is on the `nix-web-gui` service path
 and then runs the lifecycle.
 
 ## Flows
@@ -72,7 +73,7 @@ not need a normalization wrapper.
 The engine records each page as an absolute store path. The CLI accepts a page
 template under the registered repository or under `/nix/store`, and still
 rejects paths outside both, symlinks, non-`.nix` files and writes outside
-`modules/server/`.
+`modules/00-modules/`.
 
 ## Global switch
 

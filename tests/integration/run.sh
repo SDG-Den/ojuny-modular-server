@@ -52,6 +52,7 @@ dump_config() {
       firewall = config.networking.firewall;
       glance = config.services.glance.settings;
       panel = config.services.nix-web-gui.enable;
+      panelPath = map (entry: entry.name or "") config.systemd.services.nix-web-gui.path;
       caddyEnabled = config.services.caddy.enable;
       dnsEnabled = config.services.dnsmasq.enable;
       glanceEnabled = config.services.glance.enable;
@@ -91,7 +92,7 @@ cleanup() {
 trap cleanup EXIT
 
 step "prepare fixture workdir"
-mkdir -p "$WORK/base" "$WORK/modules/server" "$WORK/fixture"
+mkdir -p "$WORK/base" "$WORK/modules/00-modules" "$WORK/fixture"
 cp -R "$ROOT/modules" "$WORK/base/modules"
 cp -R "$HERE/fixture-base/fixture/." "$WORK/fixture/"
 cp -R "$HERE/fixture-module-repo" "$WORK/fixture-module-repo"
@@ -119,37 +120,37 @@ python3 "$HERE/assert_integration.py" --manifest "$WORK/manifest.raw.json" \
 
 step "install a fixture service"
 sm install fixture:fixture-web --yes
-assert_file "$WORK/modules/server/fixture-web.nix"
-assert_header "$WORK/modules/server/fixture-web.nix" fixture-web
-assert_parse "$WORK/modules/server/fixture-web.nix"
-assert_tracked "modules/server/fixture-web.nix"
+assert_file "$WORK/modules/00-modules/fixture-web.nix"
+assert_header "$WORK/modules/00-modules/fixture-web.nix" fixture-web
+assert_parse "$WORK/modules/00-modules/fixture-web.nix"
+assert_tracked "modules/00-modules/fixture-web.nix"
 commit_work "$WORK" "install fixture-web"
 
 step "install the direct fixture service"
 sm install fixture:fixture-api --yes
-assert_file "$WORK/modules/server/fixture-api.nix"
-assert_header "$WORK/modules/server/fixture-api.nix" fixture-api
-assert_parse "$WORK/modules/server/fixture-api.nix"
+assert_file "$WORK/modules/00-modules/fixture-api.nix"
+assert_header "$WORK/modules/00-modules/fixture-api.nix" fixture-api
+assert_parse "$WORK/modules/00-modules/fixture-api.nix"
 commit_work "$WORK" "install fixture-api"
 
 step "install two reusable instances"
 sm install fixture:fixture-proxy --instance alpha --yes
 sm install fixture:fixture-proxy --instance beta --yes
-assert_file "$WORK/modules/server/fixture-proxy_alpha.nix"
-assert_file "$WORK/modules/server/fixture-proxy_beta.nix"
-assert_parse "$WORK/modules/server/fixture-proxy_alpha.nix"
-assert_parse "$WORK/modules/server/fixture-proxy_beta.nix"
-grep -Fq 'optionPath = "fixture.proxy";' "$WORK/modules/server/fixture-proxy_alpha.nix" \
+assert_file "$WORK/modules/00-modules/fixture-proxy_alpha.nix"
+assert_file "$WORK/modules/00-modules/fixture-proxy_beta.nix"
+assert_parse "$WORK/modules/00-modules/fixture-proxy_alpha.nix"
+assert_parse "$WORK/modules/00-modules/fixture-proxy_beta.nix"
+grep -Fq 'optionPath = "fixture.proxy";' "$WORK/modules/00-modules/fixture-proxy_alpha.nix" \
   || fail "alpha page lost the reusable option root"
-grep -Fq 'optionPath = "fixture.proxy";' "$WORK/modules/server/fixture-proxy_beta.nix" \
+grep -Fq 'optionPath = "fixture.proxy";' "$WORK/modules/00-modules/fixture-proxy_beta.nix" \
   || fail "beta page lost the reusable option root"
-grep -Fq 'instance = "alpha";' "$WORK/modules/server/fixture-proxy_alpha.nix" \
+grep -Fq 'instance = "alpha";' "$WORK/modules/00-modules/fixture-proxy_alpha.nix" \
   || fail "alpha page lost its instance"
-grep -Fq 'instance = "beta";' "$WORK/modules/server/fixture-proxy_beta.nix" \
+grep -Fq 'instance = "beta";' "$WORK/modules/00-modules/fixture-proxy_beta.nix" \
   || fail "beta page lost its instance"
-grep -Fq 'ojuny.fixture.proxy.alpha.enable' "$WORK/modules/server/fixture-proxy_alpha.nix" \
+grep -Fq 'ojuny.fixture.proxy.alpha.enable' "$WORK/modules/00-modules/fixture-proxy_alpha.nix" \
   || fail "alpha page lost its option namespace"
-grep -Fq 'ojuny.fixture.proxy.beta.enable' "$WORK/modules/server/fixture-proxy_beta.nix" \
+grep -Fq 'ojuny.fixture.proxy.beta.enable' "$WORK/modules/00-modules/fixture-proxy_beta.nix" \
   || fail "beta page lost its option namespace"
 commit_work "$WORK" "install reusable instances"
 
@@ -162,7 +163,7 @@ python3 "$HERE/assert_integration.py" --config "$WORK/config-all.json" \
 step "assert the global switch suppresses the manifest while pages stay evaluable"
 GATE="$BASE/gate"
 cp -a "$WORK" "$GATE"
-python3 - "$GATE/modules/server" <<'PY'
+python3 - "$GATE/modules/00-modules" <<'PY'
 import pathlib
 import sys
 
@@ -191,7 +192,7 @@ test "$check_status" -eq 0 || fail "server-modules check exited with $check_stat
 
 step "remove a module and assert the derived wiring"
 sm remove fixture:fixture-api --yes
-assert_no_file "$WORK/modules/server/fixture-api.nix"
+assert_no_file "$WORK/modules/00-modules/fixture-api.nix"
 commit_work "$WORK" "remove fixture-api"
 dump_config "$WORK" fixture-without-api "$WORK/config-removed.json"
 python3 "$HERE/assert_integration.py" --config "$WORK/config-removed.json" \
@@ -200,11 +201,11 @@ python3 "$HERE/assert_integration.py" --config "$WORK/config-removed.json" \
   || fail "post-remove assertions failed"
 
 step "ensure the meta-module"
-web_before=$(sha256sum "$WORK/modules/server/fixture-web.nix" | cut -d' ' -f1)
+web_before=$(sha256sum "$WORK/modules/00-modules/fixture-web.nix" | cut -d' ' -f1)
 sm ensure fixture:fixture-suite --yes
-web_after=$(sha256sum "$WORK/modules/server/fixture-web.nix" | cut -d' ' -f1)
+web_after=$(sha256sum "$WORK/modules/00-modules/fixture-web.nix" | cut -d' ' -f1)
 test "$web_before" = "$web_after" || fail "ensure rewrote the current fixture-web page"
-assert_file "$WORK/modules/server/fixture-api.nix"
+assert_file "$WORK/modules/00-modules/fixture-api.nix"
 commit_work "$WORK" "ensure fixture-suite"
 dump_config "$WORK" fixture-all "$WORK/config-ensured.json"
 python3 "$HERE/assert_integration.py" --config "$WORK/config-ensured.json" \

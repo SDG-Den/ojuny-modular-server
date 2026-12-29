@@ -51,6 +51,7 @@ ojuny-modular-server/
   flake.nix
   flake.lock
   modules/
+    00-modules/            installed module pages
     01-users/              primary account, service accounts, identity, LDAP
     02-core/               configuration, panel, dashboard, packages, theme,
                            manual, nix-connect, server-modules page
@@ -59,7 +60,6 @@ ojuny-modular-server/
     07-build/              cache discovery
     09-server/             host, imports, hardware, bootloader, quirks,
                            password helper
-    server/                installed module pages
     backend/               core option declarations, derived wiring, Docker
   scripts/                 prepare, hardware, user, system, setup, check
   docs/                    install, network, services, module integration,
@@ -410,7 +410,7 @@ The page header records provenance:
 
 The scanner ignores the unknown marker. `server-modules check` reads it.
 
-The installed file name is `modules/server/<name>.nix`. The Nix module name is
+The installed file name is `modules/00-modules/<name>.nix`. The Nix module name is
 `server-<name>`. A reusable instance encodes the instance in `name`, so the
 file and module name stay unique without a second suffix.
 
@@ -461,7 +461,7 @@ modules. This keeps duplicate prefixing and reusable instances compatible.
 4. Refuses if the page exists with a different `backendVersion` unless
    `--reinstall` is passed.
 5. Installs missing dependency pages in dependency order.
-6. Renders the page and writes it under `modules/server/`.
+6. Renders the page and writes it under `modules/00-modules/`.
 7. Stages the new file with `git add`.
 8. Does not enable the service. A single-switch page is set to false. A page
    without one defaults every service off.
@@ -522,7 +522,7 @@ Each instance gets its own page, flake module, option namespace and service
 registry entry. The `name` value for an instance defaults to `<id>_<instance>`.
 With duplicate prefixing it becomes `<repo>_<id>_<instance>`. The `optionPath`
 remains the module's option path. The page file is
-`modules/server/<name>.nix` and the Nix module is `server-<name>`.
+`modules/00-modules/<name>.nix` and the Nix module is `server-<name>`.
 
 The proof module is `nginx`:
 
@@ -652,7 +652,7 @@ executes module code. The install confirmation shows:
 
 The CLI accepts absolute page store paths from the locked manifest and rejects
 path traversal, symlinks, non-`.nix` pages, invalid IDs and writes outside
-`modules/server/`. It never writes a backend into the base.
+`modules/00-modules/`. It never writes a backend into the base.
 
 ## Orphaned pages
 
