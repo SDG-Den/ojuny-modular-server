@@ -17,10 +17,7 @@
 
       config = {
         # @option widget = "list"; label = "Upstream servers"; itemLabel = "Server"; addLabel = "Add server"; group = "DNS"; description = "Upstream resolvers used for names without a local record.";
-        ojuny.dns.upstreams = [
-          "1.1.1.1"
-          "8.8.8.8"
-        ];
+        ojuny.dns.upstreams = [ "192.168.2.253" ];
 
         # @option widget = "text"; label = "Record address"; group = "DNS"; advanced = true; description = "Address for generated records. Empty uses the Network page address. Set this explicitly when using DHCP, because a DHCP address can change.";
         ojuny.dns.address = "";
