@@ -860,11 +860,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798566645,
-        "narHash": "sha256-zckMQGYYMYZWtKtBWf1pqI4HG8gokmn+gEW9R4aghp0=",
+        "lastModified": 1798566839,
+        "narHash": "sha256-r74k5xyR3pmP/ZVN/Jr+y/3Rby+SyCLu6txrHRHaJO4=",
         "owner": "ojuny-project",
         "repo": "ojuny-server-modules",
-        "rev": "517144059f061d9afe3b94607d1c4ce8f851072b",
+        "rev": "af73a939b57bbaa6921246a618f2e3c709148aca",
         "type": "github"
       },
       "original": {
