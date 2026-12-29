@@ -9,7 +9,7 @@ DOMAIN = "lan"
 SERVER_HOST = f"ojuny.{DOMAIN}"
 SERVICE_PROTOCOLS = {"http", "https", "tcp", "udp"}
 SERVICE_EXPOSES = {"proxy", "direct", "vpn-only", "local"}
-SERVICE_AUTHENTICATIONS = {"separate", "shared", "none"}
+SERVICE_AUTHENTICATIONS = {"separate", "integrated", "shared", "none"}
 SERVICE_FIELDS = ("name", "hostName", "protocol", "port", "expose", "authentication")
 EXPECTED_SERVICES = {
     ("fixture", "fixture-web"): [
@@ -19,7 +19,7 @@ EXPECTED_SERVICES = {
             "protocol": "http",
             "port": 18080,
             "expose": "proxy",
-            "authentication": "separate",
+            "authentication": "integrated",
         }
     ],
     ("fixture", "fixture-api"): [

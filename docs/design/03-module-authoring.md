@@ -107,7 +107,12 @@ Each `services` entry has these fields:
 | `protocol` | string | yes | `http`, `https`, `tcp` or `udp`. |
 | `port` | integer | yes | TCP or UDP port. |
 | `expose` | string | yes | `proxy`, `direct`, `vpn-only` or `local`. |
-| `authentication` | string | yes | `separate`, `shared` or `none`. |
+| `authentication` | string | yes | `separate`, `integrated`, `shared` or `none`. |
+
+`integrated` means system PAM authentication or the integrated Nix-backed LDAP
+directory. `separate` means the service has its own login or auth flow.
+`shared` means it relies on another service's login or session. `none` means no
+authentication.
 
 The widget builds a service URL from the manifest `serverHost`, the entry
 `hostName` with `{instance}` substituted for a reusable module, the `protocol`
@@ -149,7 +154,7 @@ Service IDs may contain hyphens. Option names may not.
       "protocol": "http",
       "port": 8085,
       "expose": "proxy",
-      "authentication": "separate"
+      "authentication": "integrated"
     }
   ]
 }

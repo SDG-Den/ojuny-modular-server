@@ -69,7 +69,7 @@ generated at build time and is readable offline.
           "protocol": "http",
           "port": 8085,
           "expose": "proxy",
-          "authentication": "separate"
+          "authentication": "integrated"
         }
       ]
     }
@@ -317,7 +317,7 @@ dependency page is installed before the requested page.
           "protocol": "http",
           "port": 8085,
           "expose": "proxy",
-          "authentication": "separate"
+          "authentication": "integrated"
         }
       ],
       "installed": false,
