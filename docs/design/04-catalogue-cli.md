@@ -33,6 +33,7 @@ generated at build time and is readable offline.
   "apiVersion": 1,
   "baseContractVersion": 1,
   "duplicatePolicy": "priority",
+  "serverHost": "ojuny.lan",
   "repositories": [
     {
       "name": "ojuny-server-modules",
@@ -60,11 +61,26 @@ generated at build time and is readable offline.
       "dependencies": ["databases"],
       "requiresRepositories": ["ojuny-server-modules"],
       "reusable": false,
-      "defaultInstance": null
+      "defaultInstance": null,
+      "services": [
+        {
+          "name": "Nextcloud",
+          "hostName": "cloud",
+          "protocol": "http",
+          "port": 8085,
+          "expose": "proxy",
+          "authentication": "separate"
+        }
+      ]
     }
   ]
 }
 ```
+
+`serverHost` is the configured `<hostname>.<domain>`. A service `services`
+entry carries a display `name`, nullable `hostName` (`{instance}` is replaced
+for reusable modules), `protocol`, `port`, `expose` and `authentication`. A
+meta-module carries an empty `services` list or omits the field.
 
 The store paths are embedded with Nix path context. They are the only source
 for page templates. The CLI never writes to a store path. `lockedUrl` is the
@@ -106,10 +122,11 @@ Lists resolved modules with:
 - dependencies and required repositories;
 - installed state and installed backend version;
 - availability and a reason when unavailable;
-- resolved option path.
+- resolved option path;
+- service access metadata (`services`).
 
 Disabled repositories and losing duplicates are not listed. The JSON output
-also lists repositories and the active duplicate policy.
+also lists repositories, the active duplicate policy and `serverHost`.
 
 ### `show`
 
@@ -118,8 +135,8 @@ server-modules show <repo>:<id> [--json]
 ```
 
 Shows metadata, dependencies, required repositories, backend version, resolved
-name and option path. It does not print the page source. Use `render` for the
-page.
+name, option path, `services` and `serverHost`. It does not print the page
+source. Use `render` for the page.
 
 ### `render`
 
@@ -144,7 +161,9 @@ For a reusable module, the CLI passes the root option path to the factory as
 `@optionRoot@` and renders `@optionPath@` as `<root>.<instance>`.
 `@instanceName@` renders the bare instance name for quoted strings. The GUI
 shows the rendered content in the Generated tab and the returned read-only
-preview controls in the Rendered tab.
+preview controls in the Rendered tab. A meta-module uses a dedicated member
+list preview instead of per-member render tabs; `render` remains available
+from the CLI.
 
 ### `install`
 
@@ -265,6 +284,7 @@ dependency page is installed before the requested page.
 {
   "schemaVersion": 1,
   "duplicatePolicy": "priority",
+  "serverHost": "ojuny.lan",
   "repositories": [
     {
       "name": "ojuny-server-modules",
@@ -290,6 +310,16 @@ dependency page is installed before the requested page.
       "optionPath": "nextcloud",
       "dependencies": ["databases"],
       "requiresRepositories": ["ojuny-server-modules"],
+      "services": [
+        {
+          "name": "Nextcloud",
+          "hostName": "cloud",
+          "protocol": "http",
+          "port": 8085,
+          "expose": "proxy",
+          "authentication": "separate"
+        }
+      ],
       "installed": false,
       "installedVersion": null,
       "available": true,
@@ -299,11 +329,14 @@ dependency page is installed before the requested page.
 }
 ```
 
-`optionPath` in JSON is the root. The rendered page uses the full path with the
-instance. `show --json` returns the same module record plus the repository and
-page path. `render --json` returns the rendered content. `check --json` returns
-a list of records with `severity`, `code`, `path`, `message` and `command` when
-a fix is available.
+`serverHost` is the server host name and top-level domain used to construct
+service URLs. `optionPath` in JSON is the root. The rendered page uses the full
+path with the instance. `services` carries the module's access metadata; a
+meta-module has an empty list or omits the field. `show --json` returns the
+same module record (including `services`) plus the repository, page path and
+`serverHost`. `render --json` returns the rendered content. `check --json`
+returns a list of records with `severity`, `code`, `path`, `message` and
+`command` when a fix is available.
 
 ## Path safety
 

@@ -116,7 +116,10 @@ design set, the module contract and the user guides stay consistent.
 - the bound option path;
 - the `manifestPath` and `command` fields;
 - the configuration controls;
-- the Source, Generated and Rendered preview tabs;
+- the service access information and constructed URLs;
+- the Source, Generated and Rendered preview tabs for services and reusable
+  modules;
+- the dedicated meta-module member list preview without per-member tabs;
 - the section order and side-by-side layout;
 - the install and remove flows;
 - the missing CLI state.
@@ -126,6 +129,7 @@ design set, the module contract and the user guides stay consistent.
 - the widget name and renderer;
 - the minimal build behaviour;
 - the RPC methods;
+- the service access information and meta-module member preview;
 - the browser error states.
 
 `nix-web-gui/docs/api.md` documents:
@@ -139,7 +143,8 @@ design set, the module contract and the user guides stay consistent.
 - `servermodules.remove`;
 - `servermodules.check`.
 
-`nix-web-gui/docs/parity.md` records the widget against the desktop widget.
+`nix-web-gui/docs/parity.md` records the widget against the desktop widget,
+including service access information and the meta-module member list preview.
 
 ## Release notes
 

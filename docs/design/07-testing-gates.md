@@ -79,7 +79,9 @@ required when it protects a shared contract or a user-visible lifecycle rule.
 - Every description is longer than one word.
 - Every kind is `service`, `reusable` or `meta`.
 - Every service has a page, factory and option path.
-- Every meta-module has at least one member.
+- Optional `services` access metadata has valid names, protocol, port, expose
+  and authentication values, with `{instance}` limited to reusable modules.
+- Every meta-module has at least one member and no service entries.
 - No duplicate ID exists in the repository.
 - `CATALOGUE.md` matches the generated output.
 - Every module has a `README.md`.
@@ -159,7 +161,8 @@ required when it protects a shared contract or a user-visible lifecycle rule.
 - `list`, `show`, `render`, `install`, `ensure`, `reinstall`, `remove`,
   `check` and `new` have unit tests.
 - Every read command supports `--json` and the output matches the design
-  schema.
+  schema, including `serverHost` and module `services` in the manifest,
+  `list --json` and `show --json`.
 - Missing manifest returns exit code 10.
 - Missing dependency returns exit code 5.
 - Unsafe path returns exit code 6.
@@ -186,9 +189,14 @@ required when it protects a shared contract or a user-visible lifecycle rule.
 - The widget renders the configuration and writes the attrset.
 - Repository enable, priority and duplicate policy round-trip.
 - The available module list matches the fixture manifest.
+- The selected module preview constructs service URLs from `serverHost`,
+  `hostName`, `protocol` and `port`, substitutes `{instance}` for a reusable
+  module and shows authentication and public-access or port-forward details.
 - The preview tabs are Source, Generated and Rendered; Rendered shows the
   actual read-only controls from the render response.
-- A meta-module shows Source, Generated and Rendered tabs per member.
+- A meta-module shows a dedicated member list preview with name, ID,
+  description, service access information and installed state, without
+  Source, Generated and Rendered tabs per member.
 - Installed modules exclude non-module files such as `00-page.nix`.
 - A reusable module requires an instance.
 - Install and remove dialogs show the confirmation data.
@@ -201,10 +209,17 @@ required when it protects a shared contract or a user-visible lifecycle rule.
 
 - The frontend widget name appears in the type union and the control
   dispatcher.
-- The RPC methods return the CLI JSON, and `servermodules.render` includes
-  read-only preview controls for services, reusable instances and meta members.
-- The panel order, side-by-side layout and Source/Generated/Rendered tabs match
-  the widget contract.
+- The RPC methods return the CLI JSON including `serverHost` and `services`,
+  and `servermodules.render` includes read-only preview controls for services
+  and reusable instances.
+- The selected module preview constructs service URLs, shows authentication
+  and public-access or port-forward details, and substitutes `{instance}` for
+  reusable modules.
+- The panel order, side-by-side layout and Source/Generated/Rendered tabs for
+  services and reusable modules match the widget contract.
+- A meta-module uses the dedicated member list preview with name, ID,
+  description, service access information and installed state, and does not
+  request or render per-member tabs.
 - The widget works in the minimal build.
 - The `engine` boundary check passes.
 - The UI boundary check passes.
@@ -227,6 +242,9 @@ The integration fixture contains:
 
 Checks:
 
+- Assert the generated manifest and CLI list JSON carry `serverHost` and each
+  module's `services` access metadata, including direct, proxy and reusable
+  entries.
 - Install Nextcloud from the canonical repository.
 - Install two nginx instances.
 - Install the media meta-module with `ensure`.

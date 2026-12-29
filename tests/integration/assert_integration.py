@@ -6,6 +6,44 @@ import json
 import sys
 
 DOMAIN = "lan"
+SERVER_HOST = f"ojuny.{DOMAIN}"
+SERVICE_PROTOCOLS = {"http", "https", "tcp", "udp"}
+SERVICE_EXPOSES = {"proxy", "direct", "vpn-only", "local"}
+SERVICE_AUTHENTICATIONS = {"separate", "shared", "none"}
+SERVICE_FIELDS = ("name", "hostName", "protocol", "port", "expose", "authentication")
+EXPECTED_SERVICES = {
+    ("fixture", "fixture-web"): [
+        {
+            "name": "Fixture Web",
+            "hostName": "fixture-web",
+            "protocol": "http",
+            "port": 18080,
+            "expose": "proxy",
+            "authentication": "separate",
+        }
+    ],
+    ("fixture", "fixture-api"): [
+        {
+            "name": "Fixture API",
+            "hostName": "fixture-api",
+            "protocol": "http",
+            "port": 18081,
+            "expose": "direct",
+            "authentication": "separate",
+        }
+    ],
+    ("fixture", "fixture-proxy"): [
+        {
+            "name": "Fixture Proxy",
+            "hostName": "fixture-proxy-{instance}",
+            "protocol": "http",
+            "port": 18090,
+            "expose": "proxy",
+            "authentication": "separate",
+        }
+    ],
+    ("fixture", "fixture-suite"): [],
+}
 
 failures = []
 
@@ -18,6 +56,55 @@ def load(path):
 def check(condition, message):
     if not condition:
         failures.append(message)
+
+
+def check_service_entry(entry, expected, context):
+    check(isinstance(entry, dict), f"{context} service entry is not an object")
+    if not isinstance(entry, dict):
+        return
+    for field in SERVICE_FIELDS:
+        check(field in entry, f"{context} service entry missing field {field}")
+    name = entry.get("name")
+    check(isinstance(name, str) and bool(name.strip()), f"{context} service name is empty")
+    host_name = entry.get("hostName")
+    check(
+        host_name is None or isinstance(host_name, str),
+        f"{context} service hostName is {host_name!r}, expected a string or null",
+    )
+    check(
+        entry.get("protocol") in SERVICE_PROTOCOLS,
+        f"{context} service protocol is {entry.get('protocol')!r}",
+    )
+    port = entry.get("port")
+    check(
+        isinstance(port, int) and not isinstance(port, bool) and port >= 0,
+        f"{context} service port is {port!r}",
+    )
+    check(
+        entry.get("expose") in SERVICE_EXPOSES,
+        f"{context} service expose is {entry.get('expose')!r}",
+    )
+    check(
+        entry.get("authentication") in SERVICE_AUTHENTICATIONS,
+        f"{context} service authentication is {entry.get('authentication')!r}",
+    )
+    for field, value in expected.items():
+        check(entry.get(field) == value, f"{context} service {field} is {entry.get(field)!r}, expected {value!r}")
+
+
+def check_module_services(module, expected, context):
+    services = module.get("services", [])
+    check(isinstance(services, list), f"{context} services is not a list")
+    if not isinstance(services, list):
+        return
+    check(
+        len(services) == len(expected),
+        f"{context} declares {len(services)} service(s), expected {len(expected)}",
+    )
+    for index, expected_service in enumerate(expected):
+        if index >= len(services):
+            break
+        check_service_entry(services[index], expected_service, f"{context} service[{index}]")
 
 
 def config_checks(dump, expected, forbidden, forbidden_hosts, forbidden_ports):
@@ -92,6 +179,10 @@ def manifest_checks(manifest):
     check(manifest.get("apiVersion") == 1, "manifest apiVersion is not 1")
     check(manifest.get("baseContractVersion") == 1, "manifest baseContractVersion is not 1")
     check(manifest.get("duplicatePolicy") == "priority", "manifest duplicatePolicy is not priority")
+    check(
+        manifest.get("serverHost") == SERVER_HOST,
+        f"manifest serverHost is {manifest.get('serverHost')!r}, expected {SERVER_HOST!r}",
+    )
     repositories = {entry["name"]: entry for entry in manifest.get("repositories", [])}
     for name in ("ojuny-server-modules", "fixture"):
         check(name in repositories, f"manifest repository missing: {name}")
@@ -113,6 +204,7 @@ def manifest_checks(manifest):
             continue
         module = modules[key]
         check(module["kind"] == kind, f"manifest module {key[1]} kind is {module['kind']}, expected {kind}")
+        check_module_services(module, EXPECTED_SERVICES[key], f"manifest module {key[1]}")
         if kind == "meta":
             check(bool(module.get("members")), f"manifest meta-module has no members: {key[1]}")
         else:
@@ -125,9 +217,16 @@ def manifest_checks(manifest):
 
 def catalogue_checks(catalogue):
     check(catalogue.get("duplicatePolicy") == "priority", "catalogue duplicatePolicy is not priority")
+    check(
+        catalogue.get("serverHost") == SERVER_HOST,
+        f"catalogue serverHost is {catalogue.get('serverHost')!r}, expected {SERVER_HOST!r}",
+    )
     modules = {(entry["repo"], entry["id"]): entry for entry in catalogue.get("modules", [])}
     for module_id in ("fixture-web", "fixture-api", "fixture-proxy", "fixture-suite"):
-        check(("fixture", module_id) in modules, f"catalogue module missing: fixture:{module_id}")
+        key = ("fixture", module_id)
+        check(key in modules, f"catalogue module missing: fixture:{module_id}")
+        if key in modules:
+            check_module_services(modules[key], EXPECTED_SERVICES[key], f"catalogue module {module_id}")
     check(modules.get(("fixture", "fixture-web"), {}).get("installed") is True, "fixture-web is not installed")
     check(modules.get(("fixture", "fixture-api"), {}).get("installed") is True, "fixture-api is not installed")
     check(modules.get(("fixture", "fixture-suite"), {}).get("kind") == "meta", "fixture-suite is not a meta-module")

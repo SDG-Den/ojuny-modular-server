@@ -16,7 +16,7 @@ package.
 | `fixture-module-repo/` | Fixture module repository. Exposes `serverModules.repository.fixture` with a service, a direct service, a reusable service and a meta-module. |
 | `fixture-unregistered.nix` | Variant flake used to unregister the fixture repository for the orphaned-page assertion. |
 | `fixture-cli` | Manifest normalizer and wrapper around the local `server-modules` package. |
-| `assert_integration.py` | Assertions for the manifest, catalogue, check output, integrated configuration and orphaned-page assertion. |
+| `assert_integration.py` | Assertions for the manifest (`serverHost` and module `services`), catalogue, check output, integrated configuration and orphaned-page assertion. |
 
 ## Run
 
@@ -52,7 +52,8 @@ and then runs the lifecycle.
    - global ports 53, 80 and 443;
    - dashboard listing and Docker engine state with no containers;
    - the panel, Caddy, dnsmasq and Glance services are enabled.
-5. Assert the catalogue JSON and `check` JSON.
+5. Assert `serverHost` and service access metadata in the raw manifest and
+   catalogue JSON, and assert `check` JSON.
 6. Evaluate `fixture-modules-off` with `ojuny.servermodules.enable = false` and
    assert the manifest is suppressed while the installed pages remain
    evaluable and their services remain registered.
