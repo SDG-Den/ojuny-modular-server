@@ -698,7 +698,7 @@ canonically from `flake.lock` and the locked revision.
 
 Installing a module writes a page file and stages it with `git add`. The page
 and backend evaluate with full configuration privileges. The preview never
-executes module code. The install confirmation shows:
+executes module code. The install confirmation opens as a fixed modal dialog and shows:
 
 - the source repository and locked revision;
 - the module ID and backend version;
