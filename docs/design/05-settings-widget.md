@@ -147,7 +147,8 @@ and must not silently overwrite each other.
 2. Resolve dependencies and requirements. Missing dependency pages are part of
    the install.
 3. If the module is reusable, require an instance name.
-4. Show the confirmation:
+4. Show the confirmation as a fixed modal dialog so it is visible regardless of
+   page scroll:
    - source repository and locked revision;
    - module ID and backend version;
    - dependencies and required repositories;
@@ -207,6 +208,7 @@ The fields exist so tests can use a fixture manifest and a fixture command.
   - section order: Installed modules, Available modules, Configuration;
   - side-by-side list and preview layout;
   - available module list as a bounded independent scrollbox;
+  - action confirmation dialog visible without page scrolling;
   - configuration rendering and save;
   - repository enable and priority;
   - duplicate policy;
