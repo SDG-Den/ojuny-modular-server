@@ -7,7 +7,7 @@
   category = "02-Core";
 */
 
-{ self, ... }:
+{ self, inputs, ... }:
 
 {
   flake.modules.nixos.system-configuration =
@@ -15,9 +15,12 @@
     {
       imports = [
         self.modules.nixos.system-configuration-backend
+        inputs.vgit.nixosModules.default
       ];
 
       config = {
+        # @option widget = "switch"; label = "vgit"; group = "Git manager"; groupOrder = 55; order = 10; description = "Install vgit, the visual Git manager.";
+        services.vgit.enable = true;
         # @option widget = "text"; label = "Hostname"; group = "Identity";
 
         networking.hostName = "modular-marvin";
@@ -35,6 +38,8 @@
         ojuny.repoPath = "repos/nix-flake";
 
         system.stateVersion = "27.05";
+        ojuny.flakeUpstream = "https://github.com/ojuny-project/ojuny-modular-server";
+
         system.nixos.distroName = "Ojuny";
         system.nixos.distroId = "ojuny";
 
