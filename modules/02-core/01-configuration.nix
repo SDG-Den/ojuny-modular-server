@@ -33,6 +33,8 @@
         # @option widget = "text"; label = "Repository path"; group = "Paths"; advanced = true; description = "Absolute path, or a path relative to the primary user's home.";
         ojuny.repoPath = "repos/nix-flake";
 
+        ojuny.flakeUpstream = "https://github.com/ojuny-project/ojuny-modular-server";
+
         system.stateVersion = "26.11";
         system.nixos.distroName = "Ojuny";
         system.nixos.distroId = "ojuny";
